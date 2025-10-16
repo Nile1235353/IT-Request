@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Pages\ItRequestController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\UserController;
+use App\Http\Controllers\Auth\UserDivController;
 
 Route::get('/', function () {
     return view('auth.login');
@@ -108,6 +109,21 @@ Route::put('/requests/{id}/datacenterUpdate-description', [ItRequestController::
 // routes/web.php
 Route::get('/feedback/{id}', [ItRequestController::class, 'showForm'])->name('feedback.form');
 Route::post('/feedback/{id}', [ItRequestController::class, 'submit'])->name('feedback.submit');
+
+// Route::get('/userdivcontrol', function () {
+//     return view('auth.userdivcontrol');
+// })->middleware(['auth', 'verified'])->name('userdivcontrol');
+
+Route::get('/userlist',[UserController::class, 'index'])->middleware(['auth', 'verified'])->name('userlist');
+
+// UI Permission Edit Form ကို ပြရန် (GET)
+Route::get('/auth/users/{user}/permissions', [UserDivController::class, 'viewDivControls'])->name('auth.viewDivControls');
+    
+// UI Permission ကို Database သို့ Update လုပ်ရန် (PUT)
+Route::put('/auth/users/{user}/permissions', [UserDivController::class, 'updateDivControls'])->name('auth.updateDivControls');
+
+
+Route::put('/requests/{service}/assign', [ItRequestController::class, 'assign'])->name('requests.assign');
 
 
 require __DIR__.'/auth.php';

@@ -87,6 +87,10 @@
               <option>Unable to Connect to Wi-Fi</option>
               <option>Weak Wi-Fi Signal</option>
             </optgroup>
+            <optgroup label="CCTV Issues">
+              <option>Portable CCTV</option>
+              <option>Fixed CCTV</option>
+            </optgroup>
             <optgroup label="Service Request">
               <option>New Hardware Request</option>
               <option>New Software Installation Request</option>

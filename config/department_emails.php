@@ -15,7 +15,7 @@ return [
         'CCA'              => 'kmpaing@rgldryport.com', // CCA ရဲ့ receiver
         'Commercial'       => 'hwycho@rgldryport.com', // Commercial ရဲ့ receiver
         'Coporate'         => 'kslinn@rgldryport.com', // Coporate ရဲ့ receiver
-        'CS'               => 'khzaw@rgldryport.com', // CS ရဲ့ receiver
+        'SCS'               => 'khzaw@rgldryport.com', // CS ရဲ့ receiver
         'Finance'          => 'nnhtut@rgldryport.com', // F&A ရဲ့ receiver
         'ICD'              => 'kkko@rgldryport.com', // ICD ရဲ့ receiver
         'IT'               => 'ppnyein@rgldryport.com', // IT ရဲ့ receiver
@@ -23,7 +23,7 @@ return [
         'Data Center'      => 'ytg.datacenter1@rgldryport.com', // Data Center ရဲ့ receiver
         'M&E'              => 'MnE@rgldryport.com', // M&E ရဲ့ receiver
         'M&R'              => 'MnR@rgldryport.com', // M&R ရဲ့ receiver
-        'Operation'        => 'equipmentsupervisor@rgldryport.com', // Operation ရဲ့ receiver
+        'Warehouse'        => 'equipmentsupervisor@rgldryport.com', // Operation ရဲ့ receiver
         'Yard & Rail'      => 'ppaung@rgldryport.com', // Yard & Rail ရဲ့ receiver
         'Process'          => 'kkkthet@rgldryport.com', // Process ရဲ့ receiver
         'QEHS'             => 'ssoo@rgldryport.com', // QEHS ရဲ့ receiver
@@ -39,7 +39,7 @@ return [
         'CCA'              => 'kmpaing@rgldryport.com', // CCA ရဲ့ receiver
         'Commercial'       => 'hwycho@rgldryport.com', // Commercial ရဲ့ receiver
         'Coporate'         => 'kslinn@rgldryport.com', // Coporate ရဲ့ receiver
-        'CS'               => 'khzaw@rgldryport.com', // CS ရဲ့ receiver
+        'SCS'               => 'khzaw@rgldryport.com', // CS ရဲ့ receiver
         'Finance'          => 'nnhtut@rgldryport.com', // F&A ရဲ့ receiver
         'ICD'              => 'kkko@rgldryport.com', // ICD ရဲ့ receiver
         'IT'               => 'ppnyein@rgldryport.com', // IT ရဲ့ receiver
@@ -47,7 +47,7 @@ return [
         'Data Center'      => 'ytg.datacenter1@rgldryport.com', // Data Center ရဲ့ receiver
         'M&E'              => 'MnE@rgldryport.com', // M&E ရဲ့ receiver
         'M&R'              => 'MnR@rgldryport.com', // M&R ရဲ့ receiver
-        'Operation'        => 'mn.whmanagement@rgldryport.com', // Operation ရဲ့ receiver
+        'Warehouse'        => 'mn.whmanagement@rgldryport.com', // Operation ရဲ့ receiver
         'Yard & Rail'      => 'mn.yardrail@rgldryport.com', // Yard & Rail ရဲ့ receiver
         'Process'          => 'kkkthet@rgldryport.com', // Process ရဲ့ receiver
         'QEHS'             => 'ssoo@rgldryport.com', // QEHS ရဲ့ receiver

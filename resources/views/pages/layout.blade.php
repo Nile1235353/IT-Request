@@ -20,6 +20,18 @@
       background-image: url("{{ asset('images/background-navbar.png') }}");
       background-size: cover;
     }
+
+    .custom-select {
+    border: 7px solid #28a745 !important;
+    font-size: 20px;
+    font-weight: 500;
+    color: #222;
+  }
+
+  .custom-select:focus {
+  outline: none;
+  box-shadow: 0 0 5px #28a74580;
+}
   </style>
 </head>
 <body class="text-gray-800 antialiased">
@@ -62,9 +74,9 @@
               <a href="{{ url('/register') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
                 Register
               </a>
-              <!-- <a href="{{ url('/settingDashboard') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                Setting
-              </a> -->
+              <a href="{{ url('/userlist') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                User List
+              </a>
               <div class="border-t border-gray-100 my-1"></div>
               <form method="POST" action="{{ route('logout') }}" class="w-full">
                 @csrf

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\View\View;
+use App\Models\UserDivControl as DivControl;
 
 class RegisteredUserController extends Controller
 {
@@ -55,10 +56,47 @@ class RegisteredUserController extends Controller
             'phone' => $request->phone,
         ]);
 
+        // 2. User Role ပေါ်မူတည်ပြီး DivControl ကို create လုပ်ပါ
+        if ($user->role === 'admin') {
+            // Role က 'admin' ဖြစ်ခဲ့လျှင်
+            DivControl::create([
+                'user_id' => $user->id,
+                'can_view_infra_dashboard' => true,
+                'can_view_infra_request_form' => true,
+                'can_view_infra_request_list' => true,
+                'can_view_software_dashboard' => true,
+                'can_view_software_request_form' => true,
+                'can_view_software_list' => true,
+                'can_view_datacenter_dashboard' => true,
+                'can_view_data_center_form' => true,
+                'can_view_data_center_list' => true,
+                // ဒီနေရာမှာ Admin အတွက်ပေးချင်တဲ့ control column တွေကိုထည့်ပါ
+                // ဥပမာ:
+                // 'can_view_dashboard' => true,
+                // 'can_edit_settings' => true,
+            ]);
+        } else {
+            // Role က 'user' ဖြစ်ခဲ့လျှင်
+            DivControl::create([
+                'user_id' => $user->id,
+                'can_view_infra_dashboard' => false,
+                'can_view_infra_request_form' => true,
+                'can_view_infra_request_list' => true,
+                'can_view_software_dashboard' => false,
+                'can_view_software_request_form' => true,
+                'can_view_software_list' => true,
+                'can_view_datacenter_dashboard' => false,
+                'can_view_data_center_form' => true,
+                'can_view_data_center_list' => true,
+                // ဒီနေရာမှာ User အတွက်ပေးချင်တဲ့ control column တွေကိုထည့်ပါ
+                // ဥပမာ:
+                // 'can_view_dashboard' => false,
+                // 'can_edit_settings' => false,
+            ]);
+        }
+
         event(new Registered($user));
 
-        Auth::login($user);
-
-        return redirect(route('dashboard', absolute: false));
+        return redirect(route('userlist', absolute: false));
     }
 }

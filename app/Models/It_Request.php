@@ -18,6 +18,7 @@ class It_Request extends Model
         'Request_Description',
         'IT_Officer',
         'Remark',
+        'status',
         'created_at',
         'updated_at',
         // 'is_fixed',

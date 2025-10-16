@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Log;
 use App\Mail\SoftwareJobDoneMail;
 use App\Mail\SoftwareLaunchedMail;
 use App\Mail\SoftwareCompletedMail;
+use App\Models\User;
 
 class ItRequestController extends Controller
 {
@@ -85,7 +86,15 @@ class ItRequestController extends Controller
             'completed'   => DataCenter_Request::where('status', 'completed')->count(),
         ];
 
-        return view('dashboard', compact('services','stats','software_services','software_stats','datacenter_services','datacenter_stats'));
+        // $services1 = Service::latest()->paginate(10); 
+        $it_officers = User::where('role', 'Admin')->get(); // သင့် User table ပေါ်မူတည်၍ ပြင်ဆင်ပါ
+
+        // return view('pages.requestlist', [
+        //     'services' => $services,
+        //     'it_officers' => $it_officers 
+        // ]);
+
+        return view('dashboard', compact('services','it_officers','stats','software_services','software_stats','datacenter_services','datacenter_stats'));
     }
 
     // Create Request
@@ -221,7 +230,7 @@ class ItRequestController extends Controller
         // Mail ပို့မည့် Logic
         // $adminEmail = config('mail.admin_address'); // .env ကနေယူထားတဲ့ admin email
         
-        $adminEmail = 'ppnyein@rgldryport.com'; // သင့် admin email ကို ဒီမှာ ထည့်ပါ
+        $adminEmail = 'software@rgldryport.com'; // သင့် admin email ကို ဒီမှာ ထည့်ပါ
         $gmEmail = 'ktmoe@rgldryport.com'; // သင့် GM email ကို ဒီမှာ ထည့်ပါ
         $ttEmail = 'tttin@rgldryport.com'; // သင့် TT email ကို ဒီမှာ ထည့်ပါ
 
@@ -834,5 +843,48 @@ public function submit(Request $request, $id)
 }
 
 
+
+// For Status Input
+
+public function index1()
+{
+    // $services = Service::latest()->paginate(10); 
+    $it_officers = User::where('role', 'Admin')->get(); // သင့် User table ပေါ်မူတည်၍ ပြင်ဆင်ပါ
+
+    return view('pages.requestlist', [
+        'services' => $services,
+        'it_officers' => $it_officers 
+    ]);
+
+    return view('dashboard', compact('services','stats','software_services','software_stats','datacenter_services','datacenter_stats'));
+}
+
+    public function assign(Request $request, $id)
+    {
+        // 👮‍♂️ လုပ်ဆောင်ချက်ကို admin role ရှိသူသာ အသုံးပြုနိုင်အောင် စစ်ဆေးခြင်း
+        if (!auth()->check() || auth()->user()->role !== 'admin') {
+            return redirect()->back()->with('error', '❌ လုပ်ဆောင်ခွင့်မရှိပါ: Admin အဆင့်ရှိသူသာ အသုံးပြုနိုင်ပါသည်။');
+        }
+
+        // 📝 Modal Form ကနေ ပို့လိုက်တဲ့ data မှန်ကန်မှုရှိမရှိ စစ်ဆေးခြင်း
+        $request->validate([
+            'IT_Officer' => 'required|string|max:255', // Modal ကနေ ရွေးလိုက်တဲ့ IT Officer
+            'Remark' => 'nullable|string',             // Modal မှာ ထည့်လိုက်တဲ့ Comment
+            'stutus' => 'nullable|string',
+        ]);
+
+        // 🔎 သက်ဆိုင်ရာ Request ကို Database မှ ရှာဖွေခြင်း
+        $req = It_Request::findOrFail($id);
+
+        // 🔄 Request data များကို တစ်ပြိုင်နက်တည်း update လုပ်ခြင်း
+        $req->update([
+            'IT_Officer' => $request->IT_Officer,
+            'Remark' => $request->Remark,
+            'status' => 'In Progress', // Status ကိုပါ "In Progress" အဖြစ် တခါတည်း သတ်မှတ်ခြင်း
+        ]);
+
+        // ✅ အောင်မြင်ကြောင်း message နဲ့အတူ ယခင်စာမျက်နှာသို့ ပြန်သွားခြင်း
+        return redirect()->back()->with('success', '✅ Request ကို အောင်မြင်စွာ သတ်မှတ်ပြီးပါပြီ။');
+    }
 
 }

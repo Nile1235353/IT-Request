@@ -9,10 +9,25 @@
     </header> -->
 
   <!-- Request Type Dropdown -->
-  <select id="request-type" name="request_type" class="border rounded-lg p-2 mb-6">
-  <option value="infra" {{ old('request_type', 'infra') == 'infra' ? 'selected' : '' }}>Request to Hardware Team</option>
-  <option value="software" {{ old('request_type') == 'software' ? 'selected' : '' }}>Request to Software Team</option>
-  <option value="datacenter" {{ old('request_type') == 'datacenter' ? 'selected' : '' }}>Request to Data Center Team</option>
+  <!-- <select id="request-type" name="request_type" class="border rounded-lg p-2 mb-6">
+    <option value="infra" {{ old('request_type', 'infra') == 'infra' ? 'selected' : '' }}>Request to Hardware Team</option>
+    <option value="software" {{ old('request_type') == 'software' ? 'selected' : '' }}>Request to Software Team</option>
+    <option value="datacenter" {{ old('request_type') == 'datacenter' ? 'selected' : '' }}>Request to Data Center Team</option>
+  </select> -->
+
+  <!-- <select id="request-type" name="request_type" 
+  class="border rounded-lg p-2 mb-6" 
+  style="border-color: #28a745; font-size: 18px; font-weight: 500;">
+    <option value="infra" {{ old('request_type', 'infra') == 'infra' ? 'selected' : '' }}>Request to Hardware Team</option>
+    <option value="software" {{ old('request_type') == 'software' ? 'selected' : '' }}>Request to Software Team</option>
+    <option value="datacenter" {{ old('request_type') == 'datacenter' ? 'selected' : '' }}>Request to Data Center Team</option>
+</select> -->
+
+<select id="request-type" name="request_type" 
+  class="custom-select rounded-lg p-2 mb-6">
+    <option value="infra" {{ old('request_type', 'infra') == 'infra' ? 'selected' : '' }}>Request to Hardware Team</option>
+    <option value="software" {{ old('request_type') == 'software' ? 'selected' : '' }}>Request to Software Team</option>
+    <option value="datacenter" {{ old('request_type') == 'datacenter' ? 'selected' : '' }}>Request to Data Center Team</option>
 </select>
 
 
@@ -23,9 +38,15 @@
       <label class="block text-gray-700 mb-2">Hardware Needed</label>
       <input type="text" name="hardware" class="w-full border rounded-lg p-2 mb-4">
     </fieldset> -->
-    @include('pages.dashboard')
-    @include('pages.requestform')
-    @include('pages.requestlist')
+    @if(auth()->check() && (auth()->user()->divControls?->can_view_infra_dashboard ?? true))
+      @include('pages.dashboard')
+    @endif
+    @if(auth()->check() && (auth()->user()->divControls?->can_view_infra_request_form ?? true))
+      @include('pages.requestform')
+    @endif
+    @if(auth()->check() && (auth()->user()->divControls?->can_view_infra_request_list ?? true))
+      @include('pages.requestlist')
+    @endif
   </div>
 
   <!-- Software Fields -->
@@ -38,9 +59,16 @@
       <label class="block text-gray-700 mb-2">Version</label>
       <input type="text" name="version" class="w-full border rounded-lg p-2 mb-4">
     </fieldset> -->
-    @include('pages.softwaredashboard')
-    @include('pages.softwarerequestform')
-    @include('pages.softwarerequestlist')
+    @if(auth()->check() && (auth()->user()->divControls?->can_view_software_dashboard ?? true))
+      @include('pages.softwaredashboard')
+    @endif
+    @if(auth()->check() && (auth()->user()->divControls?->can_view_software_request_form ?? true))
+      @include('pages.softwarerequestform')
+    @endif    
+    @if(auth()->check() && (auth()->user()->divControls?->can_view_software_list ?? true))
+      @include('pages.softwarerequestlist')
+    @endif
+    
   </div>
 
   <!-- Data Center Fields -->
@@ -53,9 +81,15 @@
       <label class="block text-gray-700 mb-2">Rack Number</label>
       <input type="text" name="rack" class="w-full border rounded-lg p-2 mb-4">
     </fieldset> -->
-    @include('pages.datacenterdashboard')
-    @include('pages.datacenterrequestform')
-    @include('pages.datacenterrequestlist')
+    @if(auth()->check() && (auth()->user()->divControls?->can_view_datacenter_dashboard ?? false))
+      @include('pages.datacenterdashboard')
+    @endif
+    @if(auth()->check() && (auth()->user()->divControls?->can_view_data_center_form ?? false))
+      @include('pages.datacenterrequestform')
+    @endif
+    @if(auth()->check() && (auth()->user()->divControls?->can_view_data_center_list ?? false))
+      @include('pages.datacenterrequestlist')
+    @endif
   </div>
 
   <!-- Submit Button -->
