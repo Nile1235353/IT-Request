@@ -91,6 +91,7 @@
           <option>SAP</option>
           <option>RGL Apps</option>
           <option>Utilities Request</option>
+          <option>New System</option>
         </select>
       </div>
 
@@ -100,7 +101,10 @@
               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2">
           <option value="">Select Type</option>
           <option>System Error</option>
+          <option>Additional Feature Request</option>
+          <option>Access / Permission/Account Create</option>
           <option>Request Training</option>
+          <option>Develop New System</option>
         </select>
       </div>
 

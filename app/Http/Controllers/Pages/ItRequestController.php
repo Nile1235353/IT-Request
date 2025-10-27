@@ -356,249 +356,249 @@ class ItRequestController extends Controller
     //For Software
 
     public function softwareUpdateStatus(Request $request, $id)
-{
-    // Authorization Check (Admin Role)
-    if (!auth()->check() || auth()->user()->role !== 'admin') {
-        return redirect()->back()->with('error', '❌ Access Denied: Admin role only.');
-    }
-
-    $request->validate([
-        'status' => 'required|string|max:255',
-        'priority' => 'nullable|in:Low,Medium,High,Critical',
-        'software_comment' => 'nullable|string|max:1000',
-        'assignee' => 'nullable|string|max:100',
-        'testers' => 'nullable|string|max:100',
-    ]);
-
-    $req = Software_Request::findOrFail($id);
-    $req->status = $request->status;
-    
-    $shouldSendDeptMail = false; // Mail ပို့ဖို့အတွက် flag
-    $shouldSendJobDoneMail = false; // Job Done Mail ပို့ဖို့ အတွက်ပါ။
-    $shouldSendLaunchedMail = false; // Job Launched Mail ပို့ဖို့ အတွက် ပါ။
-    $shouldSendCompleteMail = false;
-
-
-    // Status is being set to 'In Progress'
-    if ($request->status === 'In Progress') {
-        // ... [Data and Assignee update logic] ...
-        
-        if (is_null($req->in_progress_date)) {
-            $req->in_progress_date = now();
-        }
-        if (is_null($req->assignee)) {
-            $req->assignee = auth()->user()->name;
-        } 
-        
-        $req->assignee = $request->assignee ?? $req->assignee;
-        $req->priority = $request->priority ?? $req->priority ?? 'Low';
-        $req->software_comment = $request->software_comment ?? $req->software_comment ?? null;
-        
-        $shouldSendDeptMail = true; // Mail ပို့ရန် Flag
-    }
-    
-    // ... [Date Updates for Launched / Job Done] ...
-
-    // if ($request->status === 'Launched' && is_null($req->launched_date)) {
-    //     $req->launched_date = now();
-    // }
-
-    if ($request->status === 'Launched') {
-        // ... [Data and Assignee update logic] ...
-        
-        if (is_null($req->launched_date)) {
-            $req->launched_date = now();
+    {
+        // Authorization Check (Admin Role)
+        if (!auth()->check() || auth()->user()->role !== 'admin') {
+            return redirect()->back()->with('error', '❌ Access Denied: Admin role only.');
         }
 
-        $req->testers = $request->testers ?? $req->testers;
+        $request->validate([
+            'status' => 'required|string|max:255',
+            'priority' => 'nullable|in:Low,Medium,High,Critical',
+            'software_comment' => 'nullable|string|max:1000',
+            'assignee' => 'nullable|string|max:100',
+            'testers' => 'nullable|string|max:100',
+        ]);
 
-        // if (is_null($req->assignee)) {
-        //     $req->assignee = auth()->user()->name;
-        // } 
+        $req = Software_Request::findOrFail($id);
+        $req->status = $request->status;
         
-        // $req->assignee = $request->assignee ?? $req->assignee;
-        // $req->priority = $request->priority ?? $req->priority ?? 'Low';
-        // $req->software_comment = $request->software_comment ?? $req->software_comment ?? null;
-        
-        $shouldSendLaunchedMail = true; // Mail ပို့ရန် Flag
-    }
+        $shouldSendDeptMail = false; // Mail ပို့ဖို့အတွက် flag
+        $shouldSendJobDoneMail = false; // Job Done Mail ပို့ဖို့ အတွက်ပါ။
+        $shouldSendLaunchedMail = false; // Job Launched Mail ပို့ဖို့ အတွက် ပါ။
+        $shouldSendCompleteMail = false;
 
-    // if ($request->status === 'Job Done' && is_null($req->job_done_date)) {
-    //     $req->job_done_date = now();
-    // }
 
-    if ($request->status === 'Job Done') {
-        // ... [Data and Assignee update logic] ...
-        
-        if (is_null($req->job_done_date)) {
-            $req->job_done_date = now();
-        }
-        // if (is_null($req->assignee)) {
-        //     $req->assignee = auth()->user()->name;
-        // } 
-        
-        // $req->assignee = $request->assignee ?? $req->assignee;
-        // $req->priority = $request->priority ?? $req->priority ?? 'Low';
-        // $req->software_comment = $request->software_comment ?? $req->software_comment ?? null;
-        
-        $shouldSendJobDoneMail = true; // Mail ပို့ရန် Flag
-    }
-
-    if ($request->status === 'Completed') {
-        // ... [Data and Assignee update logic] ...
-        
-        if (is_null($req->job_close_date)) {
-            $req->job_close_date = now();
-        }
-        // if (is_null($req->assignee)) {
-        //     $req->assignee = auth()->user()->name;
-        // } 
-        
-        // $req->assignee = $request->assignee ?? $req->assignee;
-        // $req->priority = $request->priority ?? $req->priority ?? 'Low';
-        // $req->software_comment = $request->software_comment ?? $req->software_comment ?? null;
-        
-        $shouldSendCompleteMail = true; // Mail ပို့ရန် Flag
-    }
-
-    $req->save(); // Database ကို Save လုပ်သည်
-    
-    
-    // 🔔 Department Mail Routing Logic
-    if ($shouldSendDeptMail) {
-        $departmentName = $req->department; // Request ရဲ့ Department ကို ယူပါ
-        $location = $req->location;
-        
-        // 1. Config file ကနေ Receiver Email ကို ရှာဖွေပါ
-        // $receiverEmail = Config::get('department_emails.mapping.' . $departmentName);
-        if($location === 'Mandalay'){
-            $receiverEmail = Config::get('department_emails.mandalay_mapping.' . $departmentName);
-        }
-        elseif($location === 'Yangon'){
-            $receiverEmail = Config::get('department_emails.mapping.' . $departmentName);
+        // Status is being set to 'In Progress'
+        if ($request->status === 'In Progress') {
+            // ... [Data and Assignee update logic] ...
+            
+            if (is_null($req->in_progress_date)) {
+                $req->in_progress_date = now();
+            }
+            if (is_null($req->assignee)) {
+                $req->assignee = auth()->user()->name;
+            } 
+            
+            $req->assignee = $request->assignee ?? $req->assignee;
+            $req->priority = $request->priority ?? $req->priority ?? 'Low';
+            $req->software_comment = $request->software_comment ?? $req->software_comment ?? null;
+            
+            $shouldSendDeptMail = true; // Mail ပို့ရန် Flag
         }
         
-        // 2. Email ကို Config မှာ ရှာမတွေ့ခဲ့ရင် default admin ကို သုံးပါ
-        if (empty($receiverEmail)) {
-            $receiverEmail = Config::get('department_emails.default_receiver');
+        // ... [Date Updates for Launched / Job Done] ...
+
+        // if ($request->status === 'Launched' && is_null($req->launched_date)) {
+        //     $req->launched_date = now();
+        // }
+
+        if ($request->status === 'Launched') {
+            // ... [Data and Assignee update logic] ...
+            
+            if (is_null($req->launched_date)) {
+                $req->launched_date = now();
+            }
+
+            $req->testers = $request->testers ?? $req->testers;
+
+            // if (is_null($req->assignee)) {
+            //     $req->assignee = auth()->user()->name;
+            // } 
+            
+            // $req->assignee = $request->assignee ?? $req->assignee;
+            // $req->priority = $request->priority ?? $req->priority ?? 'Low';
+            // $req->software_comment = $request->software_comment ?? $req->software_comment ?? null;
+            
+            $shouldSendLaunchedMail = true; // Mail ပို့ရန် Flag
         }
+
+        // if ($request->status === 'Job Done' && is_null($req->job_done_date)) {
+        //     $req->job_done_date = now();
+        // }
+
+        if ($request->status === 'Job Done') {
+            // ... [Data and Assignee update logic] ...
+            
+            if (is_null($req->job_done_date)) {
+                $req->job_done_date = now();
+            }
+            // if (is_null($req->assignee)) {
+            //     $req->assignee = auth()->user()->name;
+            // } 
+            
+            // $req->assignee = $request->assignee ?? $req->assignee;
+            // $req->priority = $request->priority ?? $req->priority ?? 'Low';
+            // $req->software_comment = $request->software_comment ?? $req->software_comment ?? null;
+            
+            $shouldSendJobDoneMail = true; // Mail ပို့ရန် Flag
+        }
+
+        if ($request->status === 'Completed') {
+            // ... [Data and Assignee update logic] ...
+            
+            if (is_null($req->job_close_date)) {
+                $req->job_close_date = now();
+            }
+            // if (is_null($req->assignee)) {
+            //     $req->assignee = auth()->user()->name;
+            // } 
+            
+            // $req->assignee = $request->assignee ?? $req->assignee;
+            // $req->priority = $request->priority ?? $req->priority ?? 'Low';
+            // $req->software_comment = $request->software_comment ?? $req->software_comment ?? null;
+            
+            $shouldSendCompleteMail = true; // Mail ပို့ရန် Flag
+        }
+
+        $req->save(); // Database ကို Save လုပ်သည်
         
-        try {
-            // Mail ကို သက်ဆိုင်ရာ Receiver Email ဆီသို့ ပို့သည်
-            Mail::to($receiverEmail)->send(new SoftwareRequestProgressMail($req));
+        
+        // 🔔 Department Mail Routing Logic
+        if ($shouldSendDeptMail) {
+            $departmentName = $req->department; // Request ရဲ့ Department ကို ယူပါ
+            $location = $req->location;
+            
+            // 1. Config file ကနေ Receiver Email ကို ရှာဖွေပါ
+            // $receiverEmail = Config::get('department_emails.mapping.' . $departmentName);
             if($location === 'Mandalay'){
-                Mail::to('tttin@rgldryport.com')->send(new SoftwareRequestProgressMail($req));
+                $receiverEmail = Config::get('department_emails.mandalay_mapping.' . $departmentName);
             }
             elseif($location === 'Yangon'){
-                Mail::to('ktmoe@rgldryport.com')->send(new SoftwareRequestProgressMail($req));
+                $receiverEmail = Config::get('department_emails.mapping.' . $departmentName);
             }
-        } catch (\Exception $e) {
-            Log::error('Failed to send In Progress notification to Dept Admin: ' . $departmentName . ' Error: ' . $e->getMessage());
-            return redirect()->back()->with('warning', 'Status updated successfully, but departmental notification email failed to send.');
+            
+            // 2. Email ကို Config မှာ ရှာမတွေ့ခဲ့ရင် default admin ကို သုံးပါ
+            if (empty($receiverEmail)) {
+                $receiverEmail = Config::get('department_emails.default_receiver');
+            }
+            
+            try {
+                // Mail ကို သက်ဆိုင်ရာ Receiver Email ဆီသို့ ပို့သည်
+                Mail::to($receiverEmail)->send(new SoftwareRequestProgressMail($req));
+                if($location === 'Mandalay'){
+                    Mail::to('tttin@rgldryport.com')->send(new SoftwareRequestProgressMail($req));
+                }
+                elseif($location === 'Yangon'){
+                    Mail::to('ktmoe@rgldryport.com')->send(new SoftwareRequestProgressMail($req));
+                }
+            } catch (\Exception $e) {
+                Log::error('Failed to send In Progress notification to Dept Admin: ' . $departmentName . ' Error: ' . $e->getMessage());
+                return redirect()->back()->with('warning', 'Status updated successfully, but departmental notification email failed to send.');
+            }
         }
-    }
 
-    if ($shouldSendLaunchedMail) {
-        $departmentName = $req->department; // Request ရဲ့ Department ကို ယူပါ
-        $location = $req->location; // Request ရဲ့ Location ကို ယူပါ
-        
-        // 1. Config file ကနေ Receiver Email ကို ရှာဖွေပါ
-        // $receiverEmail = Config::get('department_emails.mapping.' . $departmentName);
-        if($location === 'Mandalay'){
-            $receiverEmail = Config::get('department_emails.mandalay_mapping.' . $departmentName);
-        }
-        elseif($location === 'Yangon'){
-            $receiverEmail = Config::get('department_emails.mapping.' . $departmentName);
-        }
-        
-        // 2. Email ကို Config မှာ ရှာမတွေ့ခဲ့ရင် default admin ကို သုံးပါ
-        if (empty($receiverEmail)) {
-            $receiverEmail = Config::get('department_emails.default_receiver');
-        }
-        
-        try {
-            // Mail ကို သက်ဆိုင်ရာ Receiver Email ဆီသို့ ပို့သည်
-            Mail::to($receiverEmail)->send(new SoftwareLaunchedMail($req));
+        if ($shouldSendLaunchedMail) {
+            $departmentName = $req->department; // Request ရဲ့ Department ကို ယူပါ
+            $location = $req->location; // Request ရဲ့ Location ကို ယူပါ
+            
+            // 1. Config file ကနေ Receiver Email ကို ရှာဖွေပါ
+            // $receiverEmail = Config::get('department_emails.mapping.' . $departmentName);
             if($location === 'Mandalay'){
-                Mail::to('tttin@rgldryport.com')->send(new SoftwareLaunchedMail($req));
+                $receiverEmail = Config::get('department_emails.mandalay_mapping.' . $departmentName);
             }
             elseif($location === 'Yangon'){
-                Mail::to('ktmoe@rgldryport.com')->send(new SoftwareLaunchedMail($req));
+                $receiverEmail = Config::get('department_emails.mapping.' . $departmentName);
             }
-        } catch (\Exception $e) {
-            Log::error('Failed to send In Progress notification to Dept Admin: ' . $departmentName . ' Error: ' . $e->getMessage());
-            return redirect()->back()->with('warning', 'Status updated successfully, but departmental notification email failed to send.');
+            
+            // 2. Email ကို Config မှာ ရှာမတွေ့ခဲ့ရင် default admin ကို သုံးပါ
+            if (empty($receiverEmail)) {
+                $receiverEmail = Config::get('department_emails.default_receiver');
+            }
+            
+            try {
+                // Mail ကို သက်ဆိုင်ရာ Receiver Email ဆီသို့ ပို့သည်
+                Mail::to($receiverEmail)->send(new SoftwareLaunchedMail($req));
+                if($location === 'Mandalay'){
+                    Mail::to('tttin@rgldryport.com')->send(new SoftwareLaunchedMail($req));
+                }
+                elseif($location === 'Yangon'){
+                    Mail::to('ktmoe@rgldryport.com')->send(new SoftwareLaunchedMail($req));
+                }
+            } catch (\Exception $e) {
+                Log::error('Failed to send In Progress notification to Dept Admin: ' . $departmentName . ' Error: ' . $e->getMessage());
+                return redirect()->back()->with('warning', 'Status updated successfully, but departmental notification email failed to send.');
+            }
         }
-    }
 
-    if ($shouldSendJobDoneMail) {
-        $departmentName = $req->department; // Request ရဲ့ Department ကို ယူပါ
-        $location = $req->location; // Request ရဲ့ Location ကို ယူပါ
+        if ($shouldSendJobDoneMail) {
+            $departmentName = $req->department; // Request ရဲ့ Department ကို ယူပါ
+            $location = $req->location; // Request ရဲ့ Location ကို ယူပါ
 
-        // 1. Config file ကနေ Receiver Email ကို ရှာဖွေပါ
-        // $receiverEmail = Config::get('department_emails.mapping.' . $departmentName);
-        if($location === 'Mandalay'){
-            $receiverEmail = Config::get('department_emails.mandalay_mapping.' . $departmentName);
-        }
-        elseif($location === 'Yangon'){
-            $receiverEmail = Config::get('department_emails.mapping.' . $departmentName);
-        }
-        
-        // 2. Email ကို Config မှာ ရှာမတွေ့ခဲ့ရင် default admin ကို သုံးပါ
-        if (empty($receiverEmail)) {
-            $receiverEmail = Config::get('department_emails.default_receiver');
-        }
-        
-        try {
-            // Mail ကို သက်ဆိုင်ရာ Receiver Email ဆီသို့ ပို့သည်
-            Mail::to($receiverEmail)->send(new SoftwareJobDoneMail($req));
+            // 1. Config file ကနေ Receiver Email ကို ရှာဖွေပါ
+            // $receiverEmail = Config::get('department_emails.mapping.' . $departmentName);
             if($location === 'Mandalay'){
-                Mail::to('tttin@rgldryport.com')->send(new SoftwareJobDoneMail($req));
+                $receiverEmail = Config::get('department_emails.mandalay_mapping.' . $departmentName);
             }
             elseif($location === 'Yangon'){
-                Mail::to('ktmoe@rgldryport.com')->send(new SoftwareJobDoneMail($req));
+                $receiverEmail = Config::get('department_emails.mapping.' . $departmentName);
             }
-        } catch (\Exception $e) {
-            Log::error('Failed to send In Progress notification to Dept Admin: ' . $departmentName . ' Error: ' . $e->getMessage());
-            return redirect()->back()->with('warning', 'Status updated successfully, but departmental notification email failed to send.');
+            
+            // 2. Email ကို Config မှာ ရှာမတွေ့ခဲ့ရင် default admin ကို သုံးပါ
+            if (empty($receiverEmail)) {
+                $receiverEmail = Config::get('department_emails.default_receiver');
+            }
+            
+            try {
+                // Mail ကို သက်ဆိုင်ရာ Receiver Email ဆီသို့ ပို့သည်
+                Mail::to($receiverEmail)->send(new SoftwareJobDoneMail($req));
+                if($location === 'Mandalay'){
+                    Mail::to('tttin@rgldryport.com')->send(new SoftwareJobDoneMail($req));
+                }
+                elseif($location === 'Yangon'){
+                    Mail::to('ktmoe@rgldryport.com')->send(new SoftwareJobDoneMail($req));
+                }
+            } catch (\Exception $e) {
+                Log::error('Failed to send In Progress notification to Dept Admin: ' . $departmentName . ' Error: ' . $e->getMessage());
+                return redirect()->back()->with('warning', 'Status updated successfully, but departmental notification email failed to send.');
+            }
         }
-    }
 
-    if ($shouldSendCompleteMail) {
-        $departmentName = $req->department; // Request ရဲ့ Department ကို ယူပါ
-        $location = $req->location; // Request ရဲ့ Location ကို ယူပါ
-        
-        // 1. Config file ကနေ Receiver Email ကို ရှာဖွေပါ
-        // $receiverEmail = Config::get('department_emails.mapping.' . $departmentName);
-        if($location === 'Mandalay'){
-            $receiverEmail = Config::get('department_emails.mandalay_mapping.' . $departmentName);
-        }
-        elseif($location === 'Yangon'){
-            $receiverEmail = Config::get('department_emails.mapping.' . $departmentName);
-        }
-        
-        // 2. Email ကို Config မှာ ရှာမတွေ့ခဲ့ရင် default admin ကို သုံးပါ
-        if (empty($receiverEmail)) {
-            $receiverEmail = Config::get('department_emails.default_receiver');
-        }
-        
-        try {
-            // Mail ကို သက်ဆိုင်ရာ Receiver Email ဆီသို့ ပို့သည်
-            Mail::to($receiverEmail)->send(new SoftwareCompletedMail($req));
+        if ($shouldSendCompleteMail) {
+            $departmentName = $req->department; // Request ရဲ့ Department ကို ယူပါ
+            $location = $req->location; // Request ရဲ့ Location ကို ယူပါ
+            
+            // 1. Config file ကနေ Receiver Email ကို ရှာဖွေပါ
+            // $receiverEmail = Config::get('department_emails.mapping.' . $departmentName);
             if($location === 'Mandalay'){
-                Mail::to('tttin@rgldryport.com')->send(new SoftwareCompletedMail($req));
+                $receiverEmail = Config::get('department_emails.mandalay_mapping.' . $departmentName);
             }
             elseif($location === 'Yangon'){
-                Mail::to('ktmoe@rgldryport.com')->send(new SoftwareCompletedMail($req));
+                $receiverEmail = Config::get('department_emails.mapping.' . $departmentName);
             }
-        } catch (\Exception $e) {
-            Log::error('Failed to send In Progress notification to Dept Admin: ' . $departmentName . ' Error: ' . $e->getMessage());
-            return redirect()->back()->with('warning', 'Status updated successfully, but departmental notification email failed to send.');
+            
+            // 2. Email ကို Config မှာ ရှာမတွေ့ခဲ့ရင် default admin ကို သုံးပါ
+            if (empty($receiverEmail)) {
+                $receiverEmail = Config::get('department_emails.default_receiver');
+            }
+            
+            try {
+                // Mail ကို သက်ဆိုင်ရာ Receiver Email ဆီသို့ ပို့သည်
+                Mail::to($receiverEmail)->send(new SoftwareCompletedMail($req));
+                if($location === 'Mandalay'){
+                    Mail::to('tttin@rgldryport.com')->send(new SoftwareCompletedMail($req));
+                }
+                elseif($location === 'Yangon'){
+                    Mail::to('ktmoe@rgldryport.com')->send(new SoftwareCompletedMail($req));
+                }
+            } catch (\Exception $e) {
+                Log::error('Failed to send In Progress notification to Dept Admin: ' . $departmentName . ' Error: ' . $e->getMessage());
+                return redirect()->back()->with('warning', 'Status updated successfully, but departmental notification email failed to send.');
+            }
         }
-    }
 
-    return redirect()->back()->with('success', '✅ Status updated successfully!');
-}
+        return redirect()->back()->with('success', '✅ Status updated successfully!');
+    }
 
 
 

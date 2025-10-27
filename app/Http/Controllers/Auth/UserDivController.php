@@ -61,7 +61,7 @@ class UserDivController extends Controller
             'can_view_software_dashboard' => $request->has('can_view_software_dashboard'),
             'can_view_software_request_form' => $request->has('can_view_software_request_form'),
             'can_view_software_list' => $request->has('can_view_software_list'),
-            'can_view_datacenter_dashboard' => $request->has('can_view_hardware_dashboard'),
+            'can_view_datacenter_dashboard' => $request->has('can_view_datacenter_dashboard'),
             'can_view_data_center_form' => $request->has('can_view_data_center_form'),
             'can_view_data_center_list' => $request->has('can_view_data_center_list'),
             // ... လိုအပ်သလို Div Field များ ထပ်ထည့်နိုင်သည် ...

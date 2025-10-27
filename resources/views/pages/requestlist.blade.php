@@ -1,3 +1,33 @@
+{{-- ================================================================= --}}
+{{-- 1. (MODIFIED) TABS NAVIGATION (Client-Side, Responsive Scroll) --}}
+{{-- ================================================================= --}}
+<div class="mb-4">
+    <div class="border-b border-gray-200">
+        {{-- ✅ ADDED: overflow-x-auto and whitespace-nowrap for horizontal scrolling on small screens --}}
+        <nav class="-mb-px flex space-x-4 overflow-x-auto whitespace-nowrap" aria-label="Tabs" id="status-tabs">
+            <a href="#" data-status="All"
+               class="status-tab px-4 py-3 text-sm font-medium border-b-2 rounded-t-md border-indigo-500 text-indigo-600 flex-shrink-0"> {{-- Added flex-shrink-0 --}}
+                All
+            </a>
+            <a href="#" data-status="Open"
+               class="status-tab px-4 py-3 text-sm font-medium border-b-2 rounded-t-md border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 flex-shrink-0"> {{-- Added flex-shrink-0 --}}
+                Open
+            </a>
+            <a href="#" data-status="In Progress"
+               class="status-tab px-4 py-3 text-sm font-medium border-b-2 rounded-t-md border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 flex-shrink-0"> {{-- Added flex-shrink-0 --}}
+                In Progress
+            </a>
+            <a href="#" data-status="Completed"
+               class="status-tab px-4 py-3 text-sm font-medium border-b-2 rounded-t-md border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 flex-shrink-0"> {{-- Added flex-shrink-0 --}}
+                Completed
+            </a>
+        </nav>
+    </div>
+</div>
+
+{{-- ================================================================= --}}
+{{-- 2. (EXISTING) REQUESTS TABLE --}}
+{{-- ================================================================= --}}
 <div class="bg-white p-6 md:p-8 rounded-2xl shadow-md border border-gray-200">
     <h2 class="text-xl font-semibold text-gray-800 mb-4">Current Requests</h2>
     <div class="overflow-x-auto">
@@ -20,7 +50,7 @@
                 </tr>
             </thead>
             <tbody id="requests-table-body" class="bg-white divide-y divide-gray-200">
-                @foreach($services as $service)
+                @forelse($services as $service) {{-- @forelse ကို သုံးသင့်ပါတယ် --}}
                 <tr>
                     <td class="px-6 py-4 text-sm text-gray-900">{{ $service->id }}</td>
 
@@ -83,6 +113,10 @@
                                     <option value="Other">Other</option>
                                 </select>
                                 <input type="text" name="Other_Category" placeholder="Please specify..." class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 hidden">
+                                {{-- =============================================== --}}
+                                {{-- (NEW) ERROR SPAN FOR "OTHER" --}}
+                                {{-- =============================================== --}}
+                                <span class="text-red-500 text-xs hidden other-category-error mt-1">Please specify the category.</span>
                             </form>
                             <button type="button" class="btn btn-sm btn-outline-primary edit-category-btn p-0">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pen" viewBox="0 0 16 16">
@@ -91,10 +125,10 @@
                             </button>
                         </div>
                     </td>
-                    
+
                     <td class="px-6 py-4 text-sm text-gray-900">{{ $service->Requester_Name }}</td>
                     <td class="px-6 py-4 text-sm text-gray-900">{{ $service->Department }}</td>
-                    
+
                     <td class="px-6 py-4 text-sm text-gray-900">
                         <div class="flex items-center space-x-2">
                             <span class="location-text">{{ $service->location }}</span>
@@ -113,11 +147,11 @@
                             </button>
                         </div>
                     </td>
-                    
+
                     <td class="px-6 py-4 text-sm text-gray-900">{{ $service->Employee_ID }}</td>
                     <td class="px-6 py-4 text-sm text-gray-900">{{ $service->Requester_Phone }}</td>
                     <td class="px-6 py-4 text-sm text-gray-900">{{ $service->IT_Officer }}</td>
-                    
+
                     <td class="px-6 py-4 text-sm text-gray-900" style="width: 50px;overflow: hidden;white-space: wrap;text-overflow: ellipsis;">
                         <div class="flex items-center space-x-2">
                             <span class="comment-text">{{ $service->Remark }}</span>
@@ -142,31 +176,45 @@
                             @csrf
                             @method('PUT')
                              <select name="status"
-                                data-request-id="{{ $service->id }}"
-                                data-original-status="{{ $service->status }}"
-                                class="status-select rounded-md border-gray-300 text-sm px-2 py-1
-                                @if($service->status=='Open') bg-blue-100 text-blue-800
-                                @elseif($service->status=='In Progress') bg-amber-100 text-amber-800
-                                @elseif($service->status=='Completed') bg-green-100 text-green-800
-                                @endif">
-                                <option value="Open" {{ $service->status=='Open' ? 'selected' : '' }}>Open</option>
-                                <option value="In Progress" {{ $service->status=='In Progress' ? 'selected' : '' }}>In Progress</option>
-                                <option value="Completed" {{ $service->status=='Completed' ? 'selected' : '' }}>Completed</option>
-                            </select>
+                                 data-request-id="{{ $service->id }}"
+                                 data-original-status="{{ $service->status }}"
+                                 class="status-select rounded-md border-gray-300 text-sm px-2 py-1
+                                 @if($service->status=='Open') bg-blue-100 text-blue-800
+                                 @elseif($service->status=='In Progress') bg-amber-100 text-amber-800
+                                 @elseif($service->status=='Completed') bg-green-100 text-green-800
+                                 @endif">
+                                 <option value="Open" {{ $service->status=='Open' ? 'selected' : '' }}>Open</option>
+                                 <option value="In Progress" {{ $service->status=='In Progress' ? 'selected' : '' }}>In Progress</option>
+                                 <option value="Completed" {{ $service->status=='Completed' ? 'selected' : '' }}>Completed</option>
+                             </select>
                         </form>
                     </td>
 
                     <td class="px-6 py-4 text-sm text-gray-900">{{ $service->updated_at }}</td>
                 </tr>
-                @endforeach
+                @empty
+                {{-- (NEW) Handle empty state --}}
+                <tr>
+                    <td colspan="13" class="px-6 py-12 text-center text-gray-500">
+                        No requests found on this page.
+                    </td>
+                </tr>
+                {{-- ✅ FIXED: Use @endforelse to close @forelse --}}
+                @endforelse
             </tbody>
         </table>
     </div>
-    <div>
+    {{-- ================================================================= --}}
+    {{-- 3. (MODIFIED) PAGINATION CONTAINER --}}
+    {{-- ================================================================= --}}
+    <div class="mt-6 pagination-container">
         {{ $services->links() }}
     </div>
 </div>
 
+{{-- ================================================================= --}}
+{{-- 4. (EXISTING) MODAL --}}
+{{-- ================================================================= --}}
 <div id="assign-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
     <div class="relative top-20 mx-auto p-5 border w-full max-w-md shadow-lg rounded-md bg-white">
         <div class="mt-3 text-center">
@@ -175,7 +223,7 @@
                 <form id="assign-form" action="" method="POST" class="text-left">
                     @csrf
                     @method('PUT')
-                    
+
                     <div class="mb-4">
                         <label for="it-officer" class="block text-sm font-medium text-gray-700">Assign to IT Officer</label>
                         <select id="it-officer" name="IT_Officer" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
@@ -208,6 +256,9 @@
 </div>
 
 
+{{-- ================================================================= --}}
+{{-- 5. (MODIFIED) SCRIPT --}}
+{{-- ================================================================= --}}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const tableBody = document.getElementById('requests-table-body');
@@ -263,7 +314,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 form.querySelector('select[name="Issue_Category"]').focus();
             }
         });
-        
+
         // =========================================================
         // Section 2: All CHANGE based events (Category & Status)
         // =========================================================
@@ -274,11 +325,13 @@ document.addEventListener('DOMContentLoaded', function() {
             if (select.name === 'Issue_Category') {
                 const form = select.closest('.category-form');
                 const otherInput = form.querySelector('input[name="Other_Category"]');
+                const errorSpan = form.querySelector('.other-category-error'); // (MODIFIED)
                 if (select.value === 'Other') {
                     otherInput.classList.remove('hidden');
                     otherInput.focus();
                 } else {
                     otherInput.classList.add('hidden');
+                    errorSpan.classList.add('hidden'); // (MODIFIED) Hide error
                     form.submit();
                 }
             }
@@ -289,8 +342,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 if (select.value === 'In Progress') {
                     // Stop the original form submission
-                    event.preventDefault(); 
-                    
+                    event.preventDefault();
+
                     const requestId = select.dataset.requestId;
                     // Dynamically create the URL for the assign form
                     const updateUrl = `{{ url('requests') }}/${requestId}/assign`;
@@ -307,16 +360,20 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // ===============================================
         // Section 3: All KEYDOWN based events
+        // (MODIFIED to remove alert())
         // ===============================================
         tableBody.addEventListener('keydown', function(event) {
             const input = event.target;
             if (input.name === 'Other_Category' && event.key === 'Enter') {
                 event.preventDefault();
                 const form = input.closest('.category-form');
+                const errorSpan = form.querySelector('.other-category-error');
                 if (input.value.trim() !== '') {
+                    errorSpan.classList.add('hidden'); // Hide error
                     form.submit();
                 } else {
-                    alert('Please specify the category.');
+                    // alert('Please specify the category.'); // (REMOVED)
+                    errorSpan.classList.remove('hidden'); // Show error
                     input.focus();
                 }
             }
@@ -346,5 +403,68 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+
+    {{-- =============================================== --}}
+    {{-- 5. (NEW) CLIENT-SIDE TAB FILTERING LOGIC --}}
+    {{-- =============================================== --}}
+    const tabsContainer = document.getElementById('status-tabs');
+    const tableBodyForFilter = document.getElementById('requests-table-body');
+    const paginationContainer = document.querySelector('.pagination-container'); // (MODIFIED)
+
+    if (tabsContainer && tableBodyForFilter) {
+        tabsContainer.addEventListener('click', function(e) {
+            e.preventDefault(); // Stop link from navigating
+            const clickedTab = e.target.closest('.status-tab');
+            if (!clickedTab) return; // Exit if clicked outside a tab
+
+            const filterStatus = clickedTab.dataset.status;
+
+            // 1. Update Tab visual state
+            tabsContainer.querySelectorAll('.status-tab').forEach(tab => {
+                tab.classList.remove('border-indigo-500', 'text-indigo-600');
+                tab.classList.add('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
+            });
+            clickedTab.classList.add('border-indigo-500', 'text-indigo-600');
+            clickedTab.classList.remove('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
+
+            // 2. Filter Table Rows
+            const rows = tableBodyForFilter.getElementsByTagName('tr');
+            let hasVisibleRows = false;
+            for (const row of rows) {
+                // Handle the 'empty' row case
+                if (row.querySelector('td[colspan="13"]')) {
+                    row.style.display = 'none'; // Always hide the "No requests found" row
+                    continue;
+                }
+
+                const statusSelect = row.querySelector('.status-select');
+                if (statusSelect) {
+                    const rowStatus = statusSelect.value;
+
+                    if (filterStatus === 'All' || rowStatus === filterStatus) {
+                        row.style.display = ''; // Show row (default display)
+                        hasVisibleRows = true;
+                    } else {
+                        row.style.display = 'none'; // Hide row
+                    }
+                }
+            }
+
+            // 3. Handle "No requests found" for the filter
+            // (You can add a new row here if hasVisibleRows is false, but it's complex)
+            // For now, we just hide/show existing rows.
+
+             // 4. Show/Hide Pagination (✅ ORIGINAL: Hide for filtered views)
+             if (paginationContainer) {
+                 if (filterStatus === 'All') {
+                     paginationContainer.style.display = 'block';
+                 } else {
+                     paginationContainer.style.display = 'none'; // Keep pagination hidden for filtered views
+                 }
+             }
+             // --- ✅ END ORIGINAL ---
+        });
+    }
+
 });
 </script>

@@ -47,6 +47,8 @@
               <option value="Data Center Doc Cancel Request">Data Center Doc Cancel Request</option>
               <option value="Operation Doc Cancel Request">Operation Doc Cancel Request</option>
               <option value="Customer Doc Cancel Request">Customer Doc Cancel Request</option>
+              <option value="Customer Doc Cancel Request">Goods Receipt</option>
+              <option value="Customer Doc Cancel Request">Goods Delivery</option>
               <option value="Print SSCC">Print SSCC</option>
               <!-- <option value="Other">Other</option> -->
           </select>
