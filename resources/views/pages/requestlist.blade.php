@@ -1,24 +1,57 @@
 {{-- ================================================================= --}}
-{{-- 1. (MODIFIED) TABS NAVIGATION (Client-Side, Responsive Scroll) --}}
+{{-- 1. TABS NAVIGATION (SERVER-SIDE LINKS) --}}
 {{-- ================================================================= --}}
 <div class="mb-4">
     <div class="border-b border-gray-200">
-        {{-- ✅ ADDED: overflow-x-auto and whitespace-nowrap for horizontal scrolling on small screens --}}
-        <nav class="-mb-px flex space-x-4 overflow-x-auto whitespace-nowrap" aria-label="Tabs" id="status-tabs">
-            <a href="#" data-status="All"
-               class="status-tab px-4 py-3 text-sm font-medium border-b-2 rounded-t-md border-indigo-500 text-indigo-600 flex-shrink-0"> {{-- Added flex-shrink-0 --}}
+        {{-- 
+            မှတ်ချက်: 
+            အောက်ပါ route() မှာ 'dashboard' ကို အသုံးပြုထားပါတယ်။ 
+            သင်၏ routes/web.php မှာ EventsController@index အတွက် သတ်မှတ်ထားတဲ့ 
+            route name ကို သေချာပြန်စစ်ပြီး လိုအပ်လျှင် ပြင်ဆင်ပါ။
+        --}}
+        <nav class="-mb-px flex space-x-4 overflow-x-auto whitespace-nowrap" aria-label="Tabs">
+            
+            {{-- All Tab --}}
+            <a href="{{ route('dashboard', ['status' => 'All']) }}"
+               class="status-tab px-4 py-3 text-sm font-medium border-b-2 rounded-t-md flex-shrink-0
+               @if($filterStatus == 'All')
+                   border-indigo-500 text-indigo-600
+               @else
+                   border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300
+               @endif">
                 All
             </a>
-            <a href="#" data-status="Open"
-               class="status-tab px-4 py-3 text-sm font-medium border-b-2 rounded-t-md border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 flex-shrink-0"> {{-- Added flex-shrink-0 --}}
+            
+            {{-- Open Tab --}}
+            <a href="{{ route('dashboard', ['status' => 'Open']) }}"
+               class="status-tab px-4 py-3 text-sm font-medium border-b-2 rounded-t-md flex-shrink-0
+               @if($filterStatus == 'Open')
+                   border-indigo-500 text-indigo-600
+               @else
+                   border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300
+               @endif">
                 Open
             </a>
-            <a href="#" data-status="In Progress"
-               class="status-tab px-4 py-3 text-sm font-medium border-b-2 rounded-t-md border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 flex-shrink-0"> {{-- Added flex-shrink-0 --}}
+            
+            {{-- In Progress Tab --}}
+            <a href="{{ route('dashboard', ['status' => 'In Progress']) }}"
+               class="status-tab px-4 py-3 text-sm font-medium border-b-2 rounded-t-md flex-shrink-0
+               @if($filterStatus == 'In Progress')
+                   border-indigo-500 text-indigo-600
+               @else
+                   border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300
+               @endif">
                 In Progress
             </a>
-            <a href="#" data-status="Completed"
-               class="status-tab px-4 py-3 text-sm font-medium border-b-2 rounded-t-md border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 flex-shrink-0"> {{-- Added flex-shrink-0 --}}
+            
+            {{-- Completed Tab --}}
+            <a href="{{ route('dashboard', ['status' => 'Completed']) }}"
+               class="status-tab px-4 py-3 text-sm font-medium border-b-2 rounded-t-md flex-shrink-0
+               @if($filterStatus == 'Completed')
+                   border-indigo-500 text-indigo-600
+               @else
+                   border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300
+               @endif">
                 Completed
             </a>
         </nav>
@@ -26,10 +59,22 @@
 </div>
 
 {{-- ================================================================= --}}
-{{-- 2. (EXISTING) REQUESTS TABLE --}}
+{{-- 2. REQUESTS TABLE --}}
 {{-- ================================================================= --}}
 <div class="bg-white p-6 md:p-8 rounded-2xl shadow-md border border-gray-200">
-    <h2 class="text-xl font-semibold text-gray-800 mb-4">Current Requests</h2>
+    <div class="mb-4 flex justify-between items-center">
+        <h2 class="text-xl font-semibold text-gray-800">Current Requests</h2>
+
+        {{-- ✅ MODIFICATION: Export link ကို server-side မှာတင် filter status ထည့်ပေးပါ။ --}}
+        <a id="export-excel-btn"
+           href="{{ route('requests.export', ['status' => $filterStatus == 'All' ? null : $filterStatus]) }}"
+           class="bg-green-600 hover:bg-green-700 text-white text-sm font-medium py-2 px-4 rounded-lg inline-flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Export to Excel
+        </a>
+    </div>
     <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
@@ -50,7 +95,11 @@
                 </tr>
             </thead>
             <tbody id="requests-table-body" class="bg-white divide-y divide-gray-200">
-                @forelse($services as $service) {{-- @forelse ကို သုံးသင့်ပါတယ် --}}
+                {{-- 
+                    Controller က $services ကို filter လုပ်ပြီးသား ပို့ပေးတာဖြစ်လို့ 
+                    Blade @forelse က အလိုလို မှန်ကန်စွာ အလုပ်လုပ်ပါလိမ့်မယ်။ 
+                --}}
+                @forelse($services as $service)
                 <tr>
                     <td class="px-6 py-4 text-sm text-gray-900">{{ $service->id }}</td>
 
@@ -113,9 +162,6 @@
                                     <option value="Other">Other</option>
                                 </select>
                                 <input type="text" name="Other_Category" placeholder="Please specify..." class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 hidden">
-                                {{-- =============================================== --}}
-                                {{-- (NEW) ERROR SPAN FOR "OTHER" --}}
-                                {{-- =============================================== --}}
                                 <span class="text-red-500 text-xs hidden other-category-error mt-1">Please specify the category.</span>
                             </form>
                             <button type="button" class="btn btn-sm btn-outline-primary edit-category-btn p-0">
@@ -176,16 +222,16 @@
                             @csrf
                             @method('PUT')
                              <select name="status"
-                                 data-request-id="{{ $service->id }}"
-                                 data-original-status="{{ $service->status }}"
-                                 class="status-select rounded-md border-gray-300 text-sm px-2 py-1
-                                 @if($service->status=='Open') bg-blue-100 text-blue-800
-                                 @elseif($service->status=='In Progress') bg-amber-100 text-amber-800
-                                 @elseif($service->status=='Completed') bg-green-100 text-green-800
-                                 @endif">
-                                 <option value="Open" {{ $service->status=='Open' ? 'selected' : '' }}>Open</option>
-                                 <option value="In Progress" {{ $service->status=='In Progress' ? 'selected' : '' }}>In Progress</option>
-                                 <option value="Completed" {{ $service->status=='Completed' ? 'selected' : '' }}>Completed</option>
+                                   data-request-id="{{ $service->id }}"
+                                   data-original-status="{{ $service->status }}"
+                                   class="status-select rounded-md border-gray-300 text-sm px-2 py-1
+                                   @if($service->status=='Open') bg-blue-100 text-blue-800
+                                   @elseif($service->status=='In Progress') bg-amber-100 text-amber-800
+                                   @elseif($service->status=='Completed') bg-green-100 text-green-800
+                                   @endif">
+                                <option value="Open" {{ $service->status=='Open' ? 'selected' : '' }}>Open</option>
+                                <option value="In Progress" {{ $service->status=='In Progress' ? 'selected' : '' }}>In Progress</option>
+                                <option value="Completed" {{ $service->status=='Completed' ? 'selected' : '' }}>Completed</option>
                              </select>
                         </form>
                     </td>
@@ -196,18 +242,26 @@
                 {{-- (NEW) Handle empty state --}}
                 <tr>
                     <td colspan="13" class="px-6 py-12 text-center text-gray-500">
-                        No requests found on this page.
+                        {{-- [MODIFICATION] ပိုမိုရှင်းလင်းသော message --}}
+                        @if($filterStatus !== 'All')
+                            No requests found with status "{{ $filterStatus }}".
+                        @else
+                            No requests found.
+                        @endif
                     </td>
                 </tr>
-                {{-- ✅ FIXED: Use @endforelse to close @forelse --}}
                 @endforelse
             </tbody>
         </table>
     </div>
     {{-- ================================================================= --}}
-    {{-- 3. (MODIFIED) PAGINATION CONTAINER --}}
+    {{-- 3. PAGINATION CONTAINER --}}
     {{-- ================================================================= --}}
     <div class="mt-6 pagination-container">
+        {{-- 
+            ဒါက အခု filter (ဥပမာ status=Open) နဲ့ အလုပ်လုပ်ပါပြီ
+            Controller က withQueryString() ကြောင့်ပါ။ 
+        --}}
         {{ $services->links() }}
     </div>
 </div>
@@ -216,6 +270,7 @@
 {{-- 4. (EXISTING) MODAL --}}
 {{-- ================================================================= --}}
 <div id="assign-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    {{-- (Modal HTML remains the same) --}}
     <div class="relative top-20 mx-auto p-5 border w-full max-w-md shadow-lg rounded-md bg-white">
         <div class="mt-3 text-center">
             <h3 class="text-lg leading-6 font-medium text-gray-900">Assign Request</h3>
@@ -257,7 +312,7 @@
 
 
 {{-- ================================================================= --}}
-{{-- 5. (MODIFIED) SCRIPT --}}
+{{-- 5. SCRIPT (Client-side filtering ကို ဖယ်ထုတ်ပြီး) --}}
 {{-- ================================================================= --}}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -325,34 +380,28 @@ document.addEventListener('DOMContentLoaded', function() {
             if (select.name === 'Issue_Category') {
                 const form = select.closest('.category-form');
                 const otherInput = form.querySelector('input[name="Other_Category"]');
-                const errorSpan = form.querySelector('.other-category-error'); // (MODIFIED)
+                const errorSpan = form.querySelector('.other-category-error');
                 if (select.value === 'Other') {
                     otherInput.classList.remove('hidden');
                     otherInput.focus();
                 } else {
                     otherInput.classList.add('hidden');
-                    errorSpan.classList.add('hidden'); // (MODIFIED) Hide error
+                    errorSpan.classList.add('hidden');
                     form.submit();
                 }
             }
 
-            // --- NEW: Logic for Status Change ---
+            // --- Logic for Status Change ---
             if (select.matches('.status-select')) {
                 const originalForm = select.closest('form');
 
                 if (select.value === 'In Progress') {
-                    // Stop the original form submission
                     event.preventDefault();
-
                     const requestId = select.dataset.requestId;
-                    // Dynamically create the URL for the assign form
                     const updateUrl = `{{ url('requests') }}/${requestId}/assign`;
                     assignForm.action = updateUrl;
-
-                    // Show the modal
                     if(modal) modal.classList.remove('hidden');
                 } else {
-                    // For "Open" or "Completed", submit the form directly
                     originalForm.submit();
                 }
             }
@@ -360,7 +409,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // ===============================================
         // Section 3: All KEYDOWN based events
-        // (MODIFIED to remove alert())
         // ===============================================
         tableBody.addEventListener('keydown', function(event) {
             const input = event.target;
@@ -369,11 +417,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 const form = input.closest('.category-form');
                 const errorSpan = form.querySelector('.other-category-error');
                 if (input.value.trim() !== '') {
-                    errorSpan.classList.add('hidden'); // Hide error
+                    errorSpan.classList.add('hidden');
                     form.submit();
                 } else {
-                    // alert('Please specify the category.'); // (REMOVED)
-                    errorSpan.classList.remove('hidden'); // Show error
+                    errorSpan.classList.remove('hidden');
                     input.focus();
                 }
             }
@@ -384,87 +431,31 @@ document.addEventListener('DOMContentLoaded', function() {
     // Section 4: Modal Specific Listeners
     // ===============================================
     if (modal) {
-        // --- Modal close button ---
         closeModalBtn.addEventListener('click', function() {
             modal.classList.add('hidden');
-            // Find the dropdown that triggered the modal and revert it to its original value
             const requestId = assignForm.action.split('/').slice(-2, -1)[0];
             const statusSelect = document.querySelector(`select[data-request-id='${requestId}']`);
             if (statusSelect) {
                 statusSelect.value = statusSelect.dataset.originalStatus;
             }
-            assignForm.reset(); // Clear form fields
+            assignForm.reset();
         });
 
-        // Close modal if clicking outside of it
         window.addEventListener('click', function(event) {
             if (event.target == modal) {
-                closeModalBtn.click(); // Trigger the close button's logic
+                closeModalBtn.click();
             }
         });
     }
 
-    {{-- =============================================== --}}
-    {{-- 5. (NEW) CLIENT-SIDE TAB FILTERING LOGIC --}}
-    {{-- =============================================== --}}
-    const tabsContainer = document.getElementById('status-tabs');
-    const tableBodyForFilter = document.getElementById('requests-table-body');
-    const paginationContainer = document.querySelector('.pagination-container'); // (MODIFIED)
-
-    if (tabsContainer && tableBodyForFilter) {
-        tabsContainer.addEventListener('click', function(e) {
-            e.preventDefault(); // Stop link from navigating
-            const clickedTab = e.target.closest('.status-tab');
-            if (!clickedTab) return; // Exit if clicked outside a tab
-
-            const filterStatus = clickedTab.dataset.status;
-
-            // 1. Update Tab visual state
-            tabsContainer.querySelectorAll('.status-tab').forEach(tab => {
-                tab.classList.remove('border-indigo-500', 'text-indigo-600');
-                tab.classList.add('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
-            });
-            clickedTab.classList.add('border-indigo-500', 'text-indigo-600');
-            clickedTab.classList.remove('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
-
-            // 2. Filter Table Rows
-            const rows = tableBodyForFilter.getElementsByTagName('tr');
-            let hasVisibleRows = false;
-            for (const row of rows) {
-                // Handle the 'empty' row case
-                if (row.querySelector('td[colspan="13"]')) {
-                    row.style.display = 'none'; // Always hide the "No requests found" row
-                    continue;
-                }
-
-                const statusSelect = row.querySelector('.status-select');
-                if (statusSelect) {
-                    const rowStatus = statusSelect.value;
-
-                    if (filterStatus === 'All' || rowStatus === filterStatus) {
-                        row.style.display = ''; // Show row (default display)
-                        hasVisibleRows = true;
-                    } else {
-                        row.style.display = 'none'; // Hide row
-                    }
-                }
-            }
-
-            // 3. Handle "No requests found" for the filter
-            // (You can add a new row here if hasVisibleRows is false, but it's complex)
-            // For now, we just hide/show existing rows.
-
-             // 4. Show/Hide Pagination (✅ ORIGINAL: Hide for filtered views)
-             if (paginationContainer) {
-                 if (filterStatus === 'All') {
-                     paginationContainer.style.display = 'block';
-                 } else {
-                     paginationContainer.style.display = 'none'; // Keep pagination hidden for filtered views
-                 }
-             }
-             // --- ✅ END ORIGINAL ---
-        });
-    }
-
+    // ===============================================
+    // Section 5: CLIENT-SIDE TAB FILTERING LOGIC
+    // ===============================================
+    // 
+    // ဤအပိုင်းကို လုံးဝ ဖယ်ရှားလိုက်ပါပြီ။
+    // Filtering အားလုံးကို Server-Side (Controller) မှ 
+    // page load လုပ်ချိန်တွင် တခါတည်း လုပ်ဆောင်သွားမည် ဖြစ်သည်။
+    //
+    
 });
 </script>

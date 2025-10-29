@@ -18,84 +18,166 @@ use App\Mail\SoftwareJobDoneMail;
 use App\Mail\SoftwareLaunchedMail;
 use App\Mail\SoftwareCompletedMail;
 use App\Models\User;
+use App\Exports\RequestsExport; // ✅ အခုဖန်တီးလိုက်တဲ့ Export Class ကို import လုပ်ပါ
+use App\Exports\SoftwareRequestsExport; // ✅ Software Export Class ကို import လုပ်ပါ
+use App\Exports\DataCenterRequestsExport; // ✅ Data Center Export Class ကို import လုပ်ပါ
+use Maatwebsite\Excel\Facades\Excel; // ✅ Excel Facade ကို import လုပ်ပါ
 
 class ItRequestController extends Controller
 {
     //
     // Index
 
-    public function index() 
+    public function index(Request $request) 
     {
-        // for Infra
-        $services = It_Request::orderBy('id', 'desc')->paginate(5);
-        // အရင်ဆုံး It_Request Model ကို သုံးတဲ့အတွက် Auth ကို စစ်ဆေးပါ
-        // if (auth()->check()) {
-            
-        //     // User ရဲ့ Role ကို စစ်ဆေးပါ
-        //     if (auth()->user()->role === 'admin') {
-        //         // 1. ADMIN ဆိုရင် - Data အားလုံးကို ဆွဲထုတ်ပါ
-        //         $services = It_Request::orderBy('id', 'desc')->paginate(5);
-                
-        //     } else {
-        //         // 2. ADMIN မဟုတ်ရင် - Location AND Department နှစ်ခုလုံးကို စစ်ဆေးပြီး ဆွဲထုတ်ပါ
-        //         $userLocation = auth()->user()->location;
-        //         $userDepartment = auth()->user()->department; // User ရဲ့ Department ကို ယူပါ
-                
-        //         $services = It_Request::where('Location', $userLocation)
-        //                             ->where('Department', $userDepartment) // Department ကို ထပ်စစ်ပါ
-        //                             ->orderBy('id', 'desc')
-        //                             ->paginate(5);
-        //     }
-        // } else {
-        //     // Login မဝင်ထားရင် - (Optional: Middleware က ကာကွယ်ပြီးသားဖြစ်သင့်သည်)
-        //     $services = It_Request::where('id', null)->paginate(5); 
-        // }
+        // [1] URL မှ filter status များကို ဖတ်ပါ။ Default 'All'
+        $filterStatus = $request->query('status', 'All');
+        $filterSoftwareStatus = $request->query('software_status', 'All'); 
+        $filterDataCenterStatus = $request->query('datacenter_status', 'All'); // <-- [NEW] Data Center filter
 
-        //For Software
-        $software_services = Software_Request::orderBy('id', 'desc')->paginate(10);
+        // ===================================
+        // [2] INFRASTRUCTURE REQUESTS QUERY
+        // ===================================
+        $query = It_Request::query();
 
-        //For Software
-        $datacenter_services = DataCenter_Request::orderBy('id', 'desc')->paginate(10);
+        if (auth()->check()) {
+            if (auth()->user()->role !== 'admin') {
+                // Admin မဟုတ်လျှင် Location နှင့် Department အလိုက်သာ ပြပါ။
+                $query->where('Location', auth()->user()->location)
+                      ->where('Department', auth()->user()->department);
+            }
+        } else {
+            $query->where('id', null); // Login မဝင်ထားလျှင် ဘာမှမပြပါ။
+        }
+
+        if ($filterStatus !== 'All') {
+            $query->where('status', $filterStatus);
+        }
+
+        // Pagination အတွက် page name 'infra_page' သုံးပါ။
+        $services = $query->orderBy('id', 'desc')
+                           ->paginate(5, ['*'], 'infra_page') 
+                           ->withQueryString(); 
+
+        // ===================================
+        // [3] SOFTWARE REQUESTS QUERY
+        // ===================================
+        $softwareQuery = Software_Request::query(); 
+
+        if (auth()->check()) {
+            if (auth()->user()->role !== 'admin') {
+                 // Admin မဟုတ်လျှင် Department အလိုက်သာ ပြပါ။
+                 $softwareQuery->where('Department', auth()->user()->department);
+            }
+        } else {
+             $softwareQuery->where('id', null); 
+        }
         
-        // dd($movies);
-        // return view('dashboard',compact('services'));
+        if ($filterSoftwareStatus !== 'All') { 
+            $softwareQuery->where('status', $filterSoftwareStatus); 
+        }
 
+        // Pagination အတွက် page name 'software_page' သုံးပါ။
+        $software_services = $softwareQuery->orderBy('id', 'desc') 
+                                           ->paginate(10, ['*'], 'software_page') 
+                                           ->withQueryString(); 
+
+        // ===================================
+        // [4] DATA CENTER REQUESTS QUERY (ပြင်ဆင်ပြီး)
+        // ===================================
+        $dataCenterQuery = DataCenter_Request::query(); 
+
+        // Data Center အတွက် Auth logic (လိုအပ်လျှင် Department အလိုက် စစ်ရန် ပြင်ဆင်ပါ)
+        if (auth()->check()) {
+             if (auth()->user()->role !== 'admin') {
+                 // ဥပမာ: Admin မဟုတ်လျှင် Department အလိုက် စစ်ရန်
+                 // $dataCenterQuery->where('Department', auth()->user()->department); 
+             }
+        } else {
+              $dataCenterQuery->where('id', null); 
+        }
+
+        if ($filterDataCenterStatus !== 'All') { 
+            $dataCenterQuery->where('status', $filterDataCenterStatus); 
+        }
+
+        // Pagination အတွက် page name 'datacenter_page' သုံးပါ။
+        $datacenter_services = $dataCenterQuery->orderBy('id', 'desc') 
+                                                ->paginate(10, ['*'], 'datacenter_page') 
+                                                ->withQueryString(); 
+
+        // ===================================
+        // [5] STATS CALCULATIONS (Auth Logic ထည့်သွင်းပြီး)
+        // ===================================
         $today = Carbon::today();
         
-        //For Infra
+        // --- Infra Stats ---
+        $stats_query = It_Request::query();
+        if (auth()->check() && auth()->user()->role !== 'admin') {
+            $stats_query->where('Location', auth()->user()->location)
+                        ->where('Department', auth()->user()->department);
+        }
         $stats = [
-            'today'       => It_Request::whereDate('created_at', $today)->count(),
-            'open'        => It_Request::where('status', 'open')->count(),
-            'in progress' => It_Request::where('status', 'in progress')->count(),
-            'completed'   => It_Request::where('status', 'completed')->count(),
+            'today'       => (clone $stats_query)->whereDate('created_at', $today)->count(),
+            'open'        => (clone $stats_query)->where('status', 'open')->count(),
+            'in progress' => (clone $stats_query)->where('status', 'in progress')->count(),
+            'completed'   => (clone $stats_query)->where('status', 'completed')->count(),
         ];
 
-        //For Software
+        // --- Software Stats ---
+        $software_stats_query = Software_Request::query();
+        if (auth()->check() && auth()->user()->role !== 'admin') {
+             $software_stats_query->where('Department', auth()->user()->department);
+        }
         $software_stats = [
-            'today'       => Software_Request::whereDate('created_at', $today)->count(),
-            'open'        => Software_Request::where('status', 'open')->count(),
-            'in progress' => Software_Request::where('status', 'in progress')->count(),
-            'completed'   => Software_Request::where('status', 'completed')->count(),
+            'today'       => (clone $software_stats_query)->whereDate('created_at', $today)->count(),
+            'open'        => (clone $software_stats_query)->where('status', 'open')->count(),
+            'in progress' => (clone $software_stats_query)->where('status', 'in progress')->count(),
+            'job done'    => (clone $software_stats_query)->where('status', 'Job Done')->count(), 
+            'launched'    => (clone $software_stats_query)->where('status', 'Launched')->count(), 
+            'completed'   => (clone $software_stats_query)->where('status', 'completed')->count(),
         ];
 
-        //For Data Center
+        // --- Data Center Stats ---
+        $datacenter_stats_query = DataCenter_Request::query();
+        if (auth()->check() && auth()->user()->role !== 'admin') {
+             // Data Center အတွက် Auth logic (လိုအပ်လျှင် ထည့်ပါ)
+             // $datacenter_stats_query->where('Department', auth()->user()->department);
+        }
         $datacenter_stats = [
-            'today'       => DataCenter_Request::whereDate('created_at', $today)->count(),
-            'open'        => DataCenter_Request::where('status', 'open')->count(),
-            'in progress' => DataCenter_Request::where('status', 'in progress')->count(),
-            'completed'   => DataCenter_Request::where('status', 'completed')->count(),
+            'today'       => (clone $datacenter_stats_query)->whereDate('created_at', $today)->count(),
+            'open'        => (clone $datacenter_stats_query)->where('status', 'open')->count(),
+            'in progress' => (clone $datacenter_stats_query)->where('status', 'in progress')->count(),
+            'completed'   => (clone $datacenter_stats_query)->where('status', 'completed')->count(),
         ];
+ 
+        // ===================================
+        // [6] PASS DATA TO VIEW
+        // ===================================
+        $it_officers = User::where('role', 'Admin')->get(); // Infra assign အတွက် (လိုအပ်လျှင်)
 
-        // $services1 = Service::latest()->paginate(10); 
-        $it_officers = User::where('role', 'Admin')->get(); // သင့် User table ပေါ်မူတည်၍ ပြင်ဆင်ပါ
-
-        // return view('pages.requestlist', [
-        //     'services' => $services,
-        //     'it_officers' => $it_officers 
-        // ]);
-
-        return view('dashboard', compact('services','it_officers','stats','software_services','software_stats','datacenter_services','datacenter_stats'));
+        return view('dashboard', compact(
+            'services',             // Filtered Infra Requests
+            'it_officers',          // For Infra Modal
+            'stats',                // Infra Stats
+            'software_services',    // Filtered Software Requests
+            'software_stats',       // Software Stats
+            'datacenter_services',  // Filtered Data Center Requests
+            'datacenter_stats',     // Data Center Stats
+            'filterStatus',         // Current Infra filter
+            'filterSoftwareStatus', // Current Software filter
+            'filterDataCenterStatus'// Current Data Center filter
+        ));
     }
+
+    // ... (သင်၏ အခြား method များ ... update, export, etc.)
+
+    /*
+    * အရေးကြီးမှတ်ချက်:
+    * သင်၏ export function (ဥပမာ 'requests.export') ကိုလည်း 
+    * $request->query('status') ကို လက်ခံပြီး filter လုပ်နိုင်အောင် 
+    * index() method ထဲက logic လိုမျိုး ပြင်ဆင်ပေးဖို့ လိုအပ်ပါလိမ့်မယ်။
+    */
 
     // Create Request
 
@@ -885,6 +967,122 @@ public function index1()
 
         // ✅ အောင်မြင်ကြောင်း message နဲ့အတူ ယခင်စာမျက်နှာသို့ ပြန်သွားခြင်း
         return redirect()->back()->with('success', '✅ Request ကို အောင်မြင်စွာ သတ်မှတ်ပြီးပါပြီ။');
+    }
+
+
+    // Excel Export Functions 
+
+    /**
+     * ✅ Data များကို Excel သို့ Export လုပ်ခြင်း။
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function export(Request $request) 
+    {
+        // 1. Blade file က JavaScript က ပို့လိုက်တဲ့ 'status' query parameter ကို လက်ခံပါ။
+        $status = $request->query('status');
+
+        // 2. Database query ကို တည်ဆောက်ပါ။
+        $query = It_Request::query(); // သင့် Model ကိုသုံးပါ (ဥပမာ Service)
+
+        // 3. 'status' parameter ပါလာပြီး 'All' မဟုတ်ခဲ့လျှင်၊ query ကို filter လုပ်ပါ။
+        if ($status && $status !== 'All') {
+            $query->where('status', $status);
+        }
+
+        // 4. Filter လုပ်ထားသော data အားလုံးကို (pagination မပါဘဲ) ရယူပါ။
+        //    (created_at အလိုက် အစဉ်လိုက်စီပေးထားပါတယ်)
+        $dataToExport = $query->latest('created_at')->get();
+
+        // 5. ဖန်တီးထားသော RequestsExport class ကို data ထည့်ပြီး Excel download လုပ်ပါ။
+        return Excel::download(new RequestsExport($dataToExport), 'it_requests_export.xlsx');
+    }
+
+
+    // For Software Excel Export Functions
+
+    // ==========================================================
+    // METHOD FOR EXPORTING SOFTWARE REQUESTS (Modified to use FromCollection style)
+    // ==========================================================
+    // NOTE: This might belong in SoftwareRequestController or EventsController depending on your structure.
+    public function exportSoftwareRequests(Request $request)
+    {
+        $filterSoftwareStatus = $request->query('software_status', 'All');
+
+        // Reuse the query logic from index method
+        $softwareQuery = Software_Request::query();
+
+        if (auth()->check()) {
+            if (auth()->user()->role !== 'admin') {
+                 $softwareQuery->where('Department', auth()->user()->department);
+            }
+        } else {
+             // Not logged in, redirect or deny access
+             return redirect()->route('login');
+        }
+
+        if ($filterSoftwareStatus !== 'All') {
+            $softwareQuery->where('status', $filterSoftwareStatus);
+        }
+
+        // Apply ordering (same as index)
+        $query = $softwareQuery->orderBy('id', 'desc');
+
+        // [MODIFIED] Fetch all data first (like your example)
+        $dataToExport = $query->get(); // <-- Get Collection
+
+        // Generate filename based on filter
+        $filename = 'software_requests';
+        if ($filterSoftwareStatus !== 'All') {
+             $filename .= '_' . strtolower(str_replace(' ', '_', $filterSoftwareStatus));
+        }
+         $filename .= '_' . now()->format('Ymd_His') . '.xlsx'; // Add timestamp
+
+        // Use the Export Class - Pass the fetched COLLECTION ($dataToExport)
+        // IMPORTANT: SoftwareRequestsExport class MUST be modified to use FromCollection
+        return Excel::download(new SoftwareRequestsExport($dataToExport), $filename);
+    }
+
+
+    // For Data Center Excel Export Functions
+    public function exportDataCenterRequests(Request $request)
+    {
+        $filterDataCenterStatus = $request->query('data_center_status', 'All');
+
+        // Reuse the query logic from index method
+        $dataCenterQuery = DataCenter_Request::query();
+
+        if (auth()->check()) {
+            if (auth()->user()->role !== 'admin') {
+                 $dataCenterQuery->where('Department', auth()->user()->department);
+            }
+        } else {
+             // Not logged in, redirect or deny access
+             return redirect()->route('login');
+        }
+
+        if ($filterDataCenterStatus !== 'All') {
+            $dataCenterQuery->where('status', $filterDataCenterStatus);
+        }
+
+        // Apply ordering (same as index)
+        $query = $dataCenterQuery->orderBy('id', 'desc');
+
+        // [MODIFIED] Fetch all data first (like your example)
+        $dataToExport = $query->get(); // <-- Get Collection
+
+        // Generate filename based on filter
+        $filename = 'data_center_requests';
+        if ($filterDataCenterStatus !== 'All') {
+             $filename .= '_' . strtolower(str_replace(' ', '_', $filterDataCenterStatus));
+        }
+         $filename .= '_' . now()->format('Ymd_His') . '.xlsx'; // Add timestamp
+
+        // Use the Export Class - Pass the fetched COLLECTION ($dataToExport)
+        // IMPORTANT: DataCenterRequestsExport class MUST be modified to use FromCollection
+        return Excel::download(new DataCenterRequestsExport($dataToExport), $filename); 
+
     }
 
 }

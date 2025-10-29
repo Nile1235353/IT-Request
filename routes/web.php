@@ -125,5 +125,10 @@ Route::put('/auth/users/{user}/permissions', [UserDivController::class, 'updateD
 
 Route::put('/requests/{service}/assign', [ItRequestController::class, 'assign'])->name('requests.assign');
 
+// ✅ Excel Export အတွက် Route
+Route::get('/requests/export', [ItRequestController::class, 'export'])->name('requests.export');
+Route::get('/software-requests/export', [ItRequestController::class, 'exportSoftwareRequests'])->name('software.requests.export');
+Route::get('/datacenter-requests/export', [ItRequestController::class, 'exportDataCenterRequests'])->name('datacenter.requests.export');
+
 
 require __DIR__.'/auth.php';
