@@ -91,103 +91,117 @@
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
         </svg>
-        Export Software Requests
+        Export to Excel
     </a>
   </div>
   {{-- End of Modification --}}
 
-  <div class="overflow-x-auto">
-    <table class="min-w-full divide-y divide-gray-200 text-sm">
-      <thead class="bg-gray-50">
-        <tr>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">Ticket ID</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">Requester Name</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">Email</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">Department</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">Employee ID</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">Phone</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">Location</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">Request Date</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">Start Date</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">Priority</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">System</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">Type</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">Description</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">Assignee</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">Software Comment</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">Testers</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">Launched Date</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">Job Done Date</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">Job Close Date</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">Status</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">User Feedback</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">Remark</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">Created At</th>
-          <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase tracking-wider">Updated At</th>
-        </tr>
-      </thead>
-      <tbody id="software-requests-table-body" class="bg-white divide-y divide-gray-200">
-        @forelse($software_services as $service) {{-- Filtered data from controller --}}
-        <tr>
-          <td class="px-4 py-2">{{ $service->id }}</td>
-          <td class="px-4 py-2">{{ $service->requester_name }}</td>
-          <td class="px-4 py-2">{{ $service->requester_email }}</td>
-          <td class="px-4 py-2">{{ $service->department }}</td>
-          <td class="px-4 py-2">{{ $service->employee_id }}</td>
-          <td class="px-4 py-2">{{ $service->requester_phone }}</td>
-          <td class="px-4 py-2">{{ $service->location }}</td>
-          <td class="px-4 py-2">{{ $service->request_date }}</td>
-          <td class="px-4 py-2">{{ $service->in_progress_date }}</td>
-          <td class="px-4 py-2">{{ $service->priority }}</td>
-          <td class="px-4 py-2">{{ $service->system }}</td>
-          <td class="px-4 py-2">{{ $service->type }}</td>
-          <td class="px-4 py-2">{{ $service->request_description }}</td>
-          <td class="px-4 py-2">{{ $service->assignee }}</td>
-          <td class="px-4 py-2">{{ $service->software_comment }}</td>
-          <td class="px-4 py-2">{{ $service->testers }}</td>
-          <td class="px-4 py-2">{{ $service->launched_date }}</td>
-          <td class="px-4 py-2">{{ $service->job_done_date }}</td>
-          <td class="px-4 py-2">{{ $service->job_close_date }}</td>
-          <td class="px-4 py-2">
-            <form action="{{ route('requests.softwareStatus', $service->id) }}" method="POST">
-              @csrf
-              @method('PUT')
-              <select name="status"
-                      class="software-status-select rounded-md border-gray-300 text-sm px-2 py-1
-                      @if($service->status == 'Open') bg-blue-100 text-blue-800
-                      @elseif($service->status == 'In Progress') bg-amber-100 text-amber-800
-                      @elseif($service->status == 'Job Done') bg-green-600 text-white
-                      @elseif($service->status == 'Launched') bg-indigo-500 text-white
-                      @elseif($service->status == 'Completed') bg-green-100 text-green-800
-                      @endif"
-                      onchange="handleStatusChange(this, {{ $service->id }})">
-                <option value="Open" {{ $service->status == 'Open' ? 'selected' : '' }}>Open</option>
-                <option value="In Progress" {{ $service->status == 'In Progress' ? 'selected' : '' }}>In Progress</option>
-                <option value="Job Done" {{ $service->status == 'Job Done' ? 'selected' : '' }}>Job Done</option>
-                <option value="Launched" {{ $service->status == 'Launched' ? 'selected' : '' }}>Launched</option>
-                <option value="Completed" {{ $service->status == 'Completed' ? 'selected' : '' }}>Completed</option>
-              </select>
-            </form>
-          </td>
-          <td class="px-4 py-2">{{ $service->user_feedback }}</td>
-          <td class="px-4 py-2">{{ $service->remark }}</td>
-          <td class="px-4 py-2">{{ $service->created_at }}</td>
-          <td class="px-4 py-2">{{ $service->updated_at }}</td>
-        </tr>
-        @empty
-        <tr>
-          <td colspan="24" class="px-6 py-12 text-center text-gray-500">
-            @if($filterSoftwareStatus !== 'All')
-                No software requests found with status "{{ $filterSoftwareStatus }}".
-            @else
-                No software requests found.
-            @endif
-          </td>
-        </tr>
-        @endforelse
-      </tbody>
-    </table>
-  </div>
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Ticket ID</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Requester Name</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Email</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Department</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Employee ID</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Phone</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Location</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Request Date</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Start Date</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Priority</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">System</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Type</th>
+                    {{-- Long Column: Description (Controlled Wrap) --}}
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[400px]">Description</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Assignee</th>
+                    {{-- Long Column: Software Comment (Controlled Wrap) --}}
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[250px]">Software Comment</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Testers</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Launched Date</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Job Done Date</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Job Close Date</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Status</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">User Feedback</th>
+                    {{-- Long Column: Remark (Controlled Wrap) --}}
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[250px]">Remark</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Created At</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Updated At</th>
+                </tr>
+            </thead>
+            <tbody id="software-requests-table-body" class="bg-white divide-y divide-gray-200">
+                @forelse($software_services as $service) {{-- Filtered data from controller --}}
+                <tr>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->id }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->requester_name }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->requester_email }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->department }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->employee_id }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->requester_phone }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->location }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->request_date }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->in_progress_date }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->priority }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->system }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->type }}</td>
+
+                    {{-- Description --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-normal break-words min-w-[400px]">{{ $service->request_description }}</td>
+
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->assignee }}</td>
+
+                    {{-- Software Comment --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-normal break-words min-w-[250px]">{{ $service->software_comment }}</td>
+
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->testers }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->launched_date }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->job_done_date }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->job_close_date }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">
+                        <form action="{{ route('requests.softwareStatus', $service->id) }}" method="POST">
+                            @csrf
+                            @method('PUT')
+                            <select name="status"
+                                    class="software-status-select rounded-md border-gray-300 text-sm px-2 py-1
+                                    @if($service->status == 'Open') bg-blue-100 text-blue-800
+                                    @elseif($service->status == 'In Progress') bg-amber-100 text-amber-800
+                                    @elseif($service->status == 'Job Done') bg-green-600 text-white
+                                    @elseif($service->status == 'Launched') bg-indigo-500 text-white
+                                    @elseif($service->status == 'Completed') bg-green-100 text-green-800
+                                    @endif"
+                                    onchange="handleStatusChange(this, {{ $service->id }})">
+                                <option value="Open" {{ $service->status == 'Open' ? 'selected' : '' }}>Open</option>
+                                <option value="In Progress" {{ $service->status == 'In Progress' ? 'selected' : '' }}>In Progress</option>
+                                <option value="Job Done" {{ $service->status == 'Job Done' ? 'selected' : '' }}>Job Done</option>
+                                <option value="Launched" {{ $service->status == 'Launched' ? 'selected' : '' }}>Launched</option>
+                                <option value="Completed" {{ $service->status == 'Completed' ? 'selected' : '' }}>Completed</option>
+                            </select>
+                        </form>
+                    </td>
+
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->user_feedback }}</td>
+
+                    {{-- Remark --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-normal break-words min-w-[250px]">{{ $service->remark }}</td>
+
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->created_at }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->updated_at }}</td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="24" class="px-6 py-12 text-center text-gray-500">
+                        @if(isset($filterSoftwareStatus) && $filterSoftwareStatus !== 'All')
+                            No software requests found with status "{{ $filterSoftwareStatus }}".
+                        @else
+                            No software requests found.
+                        @endif
+                    </td>
+                </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
 
   {{-- ================================================================= --}}
   {{-- 3. SOFTWARE PAGINATION CONTAINER --}}
@@ -424,11 +438,3 @@ document.addEventListener('DOMContentLoaded', function() {
 
 });
 </script>
-```
-
-
-
-    // You would also need to create App\Exports\SoftwareRequestsExport.php if using laravel-excel
-    // php artisan make:export SoftwareRequestsExport --model=Software_Request
-    
-

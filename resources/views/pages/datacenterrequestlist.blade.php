@@ -66,136 +66,158 @@
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
-            Export Data Center Requests
+            Export To Excel
         </a>
     </div>
 
     {{-- Data Center Table --}}
     <div class="overflow-x-auto">
-      <table class="min-w-full divide-y divide-gray-200">
-        <thead class="bg-gray-50">
-          <tr>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Request Description</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Requester Name</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Employee ID</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Comment</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date Logged</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date Completed</th>
-          </tr>
-        </thead>
-        <tbody id="datacenter-requests-table-body" class="bg-white divide-y divide-gray-200">
-          @forelse($datacenter_services as $service) 
-          <tr>
-            <td class="px-6 py-4 text-sm text-gray-900">{{ $service->id }}</td>
-            {{-- Request Description Inline Edit --}}
-            <td class="px-6 py-4 text-sm text-gray-900">
-                <div class="flex items-center space-x-2">
-                    <span class="description-text">{{ $service->Request_Description }}</span>
-                    <form action="{{ route('requests.DataCenterUpdateDescription', $service->id) }}" method="POST" class="inline-block hidden description-form w-full">
-                        @csrf
-                        @method('PUT')
-                        <textarea name="Request_Description" class="border rounded px-2 py-1 text-sm w-80 h-20" rows="3"
-                            onkeydown="if(event.key==='Enter'){this.form.submit(); return false;}">{{ $service->Request_Description }}</textarea>
-                    </form>
-                    <button type="button" class="btn btn-sm btn-outline-primary edit-btn p-0"> 
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pen" viewBox="0 0 16 16">
-                            <path d="m13.498.795.149-.149a1.207 1.207 0 1 1 1.707 1.708l-.149.148a1.5 1.5 0 0 1-.059 2.059L4.854 14.854a.5.5 0 0 1-.233.131l-4 1a.5.5 0 0 1-.606-.606l1-4a.5.5 0 0 1 .131-.232l9.642-9.642a.5.5 0 0 0-.642.056L6.854 4.854a.5.5 0 1 1-.708-.708L9.44.854A1.5 1.5 0 0 1 11.5.796a1.5 1.5 0 0 1 1.998-.001m-.644.766a.5.5 0 0 0-.707 0L1.95 11.756l-.764 3.057 3.057-.764L14.44 3.854a.5.5 0 0 0 0-.708z"/>
-                        </svg>
-                    </button>
-                </div>
-            </td>
-            {{-- Category Inline Edit --}}
-            <td class="px-6 py-4 text-sm text-gray-900">
-                    <div class="flex items-center space-x-2">
-                        <span class="category-text">{{ $service->Issue_Category }}</span>
-                        <form action="{{ route('requests.DataCenterUpdateCategory', $service->id) }}" method="POST" class="inline-block hidden category-form w-full">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">ID</th>
+                    {{-- Long Column: Request Description (min-w added) --}}
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[350px]">Request Description</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Category</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Requester Name</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Department</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Location</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Employee ID</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Phone</th>
+                    {{-- Long Column: Comment (min-w added) --}}
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[250px]">Comment</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Date Logged</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Status</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Date Completed</th>
+                </tr>
+            </thead>
+            <tbody id="datacenter-requests-table-body" class="bg-white divide-y divide-gray-200">
+                @forelse($datacenter_services as $service) 
+                <tr>
+                    {{-- ID --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->id }}</td>
+                    
+                    {{-- Request Description Inline Edit (Adjusted for controlled wrapping) --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-normal break-words min-w-[350px]">
+                        <div class="flex items-center space-x-2">
+                            <span class="description-text">{{ $service->Request_Description }}</span>
+                            <form action="{{ route('requests.DataCenterUpdateDescription', $service->id) }}" method="POST" class="inline-block hidden description-form w-full">
+                                @csrf
+                                @method('PUT')
+                                <textarea name="Request_Description" class="border rounded px-2 py-1 text-sm w-80 h-20" rows="3"
+                                    onkeydown="if(event.key==='Enter'){this.form.submit(); return false;}">{{ $service->Request_Description }}</textarea>
+                            </form>
+                            <button type="button" class="btn btn-sm btn-outline-primary edit-btn p-0"> 
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pen" viewBox="0 0 16 16">
+                                    <path d="m13.498.795.149-.149a1.207 1.207 0 1 1 1.707 1.708l-.149.148a1.5 1.5 0 0 1-.059 2.059L4.854 14.854a.5.5 0 0 1-.233.131l-4 1a.5.5 0 0 1-.606-.606l1-4a.5.5 0 0 1 .131-.232l9.642-9.642a.5.5 0 0 0-.642.056L6.854 4.854a.5.5 0 1 1-.708-.708L9.44.854A1.5 1.5 0 0 1 11.5.796a1.5 1.5 0 0 1 1.998-.001m-.644.766a.5.5 0 0 0-.707 0L1.95 11.756l-.764 3.057 3.057-.764L14.44 3.854a.5.5 0 0 0 0-.708z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                    
+                    {{-- Category Inline Edit (whitespace-nowrap added) --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">
+                        <div class="flex items-center space-x-2">
+                            <span class="category-text">{{ $service->Issue_Category }}</span>
+                            <form action="{{ route('requests.DataCenterUpdateCategory', $service->id) }}" method="POST" class="inline-block hidden category-form w-full">
+                                @csrf
+                                @method('PUT')
+                                <select name="Issue_Category" class="border rounded px-2 py-1 text-sm w-full">
+                                    <option value="">Select Category</option>
+                                    <option value="datacenterCancel" {{ $service->Issue_Category == 'datacenterCancel' ? 'selected' : '' }}>Data Center Doc Cancel Request</option>
+                                    <option value="operationCancel" {{ $service->Issue_Category == 'operationCancel' ? 'selected' : '' }}>Operation Doc Cancel Request</option>
+                                    <option value="customerCancel" {{ $service->Issue_Category == 'customerCancel' ? 'selected' : '' }}>Customer Doc Cancel Request</option>
+                                    <option value="printSSCC" {{ $service->Issue_Category == 'printSSCC' ? 'selected' : '' }}>Print SSCC</option>
+                                    <option value="Other" {{ $service->Issue_Category == 'Other' ? 'selected' : '' }}>Other</option>
+                                </select>
+                                <input type="text" name="Other_Category" placeholder="Please specify..." 
+                                        value="{{ $service->Issue_Category == 'Other' ? $service->Other_Category : '' }}" 
+                                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 {{ $service->Issue_Category == 'Other' ? '' : 'hidden' }}">
+                                <span class="text-red-500 text-xs hidden other-category-error mt-1">Please specify the category.</span>
+                            </form>
+                            <button type="button" class="btn btn-sm btn-outline-primary edit-category-btn p-0"> 
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pen" viewBox="0 0 16 16">
+                                    <path d="m13.498.795.149-.149a1.207 1.207 0 1 1 1.707 1.708l-.149.148a1.5 1.5 0 0 1-.059 2.059L4.854 14.854a.5.5 0 0 1-.233.131l-4 1a.5.5 0 0 1-.606-.606l1-4a.5.5 0 0 1 .131-.232l9.642-9.642a.5.5 0 0 0-.642.056L6.854 4.854a.5.5 0 1 1-.708-.708L9.44.854A1.5 1.5 0 0 1 11.5.796a1.5 1.5 0 0 1 1.998-.001m-.644.766a.5.5 0 0 0-.707 0L1.95 11.756l-.764 3.057 3.057-.764L14.44 3.854a.5.5 0 0 0 0-.708z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                    
+                    {{-- Requester Name --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->Requester_Name }}</td>
+                    
+                    {{-- Department --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->Department }}</td>
+                    
+                    {{-- Location --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->Location }}</td>
+                    
+                    {{-- Employee ID --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->Employee_ID }}</td>
+                    
+                    {{-- Phone --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->Requester_Phone }}</td>
+                    
+                    {{-- Remark/Comment Inline Edit (Adjusted for controlled wrapping and removed inline style) --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-normal break-words min-w-[250px]">
+                        <div class="flex items-center space-x-2">
+                            <span class="remark-text block">{{ $service->Remark }}</span>
+                            <form action="{{ route('requests.DataCenterUpdateRemark', $service->id) }}" method="POST" class="inline-block hidden remark-form w-full">
+                                @csrf
+                                @method('PUT')
+                                <textarea name="Remark" class="border rounded px-2 py-1 text-sm w-full h-20" rows="1"
+                                    onkeydown="if(event.key==='Enter'){this.form.submit(); return false;}">{{ $service->Remark }}</textarea>
+                            </form>
+                            <button type="button" class="btn btn-sm btn-outline-primary edit-remark-btn p-0"> 
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pen" viewBox="0 0 16 16">
+                                    <path d="m13.498.795.149-.149a1.207 1.207 0 1 1 1.707 1.708l-.149.148a1.5 1.5 0 0 1-.059 2.059L4.854 14.854a.5.5 0 0 1-.233.131l-4 1a.5.5 0 0 1-.606-.606l1-4a.5.5 0 0 1 .131-.232l9.642-9.642a.5.5 0 0 0-.642.056L6.854 4.854a.5.5 0 1 1-.708-.708L9.44.854A1.5 1.5 0 0 1 11.5.796a1.5 1.5 0 0 1 1.998-.001m-.644.766a.5.5 0 0 0-.707 0L1.95 11.756l-.764 3.057 3.057-.764L14.44 3.854a.5.5 0 0 0 0-.708z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                    
+                    {{-- Date Logged --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->created_at }}</td>
+                    
+                    {{-- Status Update Form (whitespace-nowrap added) --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">
+                        <form action="{{ route('requests.dataCenterStatus', $service->id) }}" method="POST">
                             @csrf
                             @method('PUT')
-                            <select name="Issue_Category" class="border rounded px-2 py-1 text-sm w-full">
-                                <option value="">Select Category</option>
-                                <option value="datacenterCancel" {{ $service->Issue_Category == 'datacenterCancel' ? 'selected' : '' }}>Data Center Doc Cancel Request</option>
-                                <option value="operationCancel" {{ $service->Issue_Category == 'operationCancel' ? 'selected' : '' }}>Operation Doc Cancel Request</option>
-                                <option value="customerCancel" {{ $service->Issue_Category == 'customerCancel' ? 'selected' : '' }}>Customer Doc Cancel Request</option>
-                                <option value="printSSCC" {{ $service->Issue_Category == 'printSSCC' ? 'selected' : '' }}>Print SSCC</option>
-                                <option value="Other" {{ $service->Issue_Category == 'Other' ? 'selected' : '' }}>Other</option>
+                            <select name="status"
+                                    class="datacenter-status-select rounded-md border-gray-300 text-sm px-2 py-1
+                                    @if($service->status == 'Open') bg-blue-100 text-blue-800
+                                    @elseif($service->status == 'In Progress') bg-amber-100 text-amber-800
+                                    @elseif($service->status == 'Completed') bg-green-100 text-green-800
+                                    @endif"
+                                    onchange="this.form.submit()">
+                                <option value="Open" {{ $service->status == 'Open' ? 'selected' : '' }}>Open</option>
+                                <option value="In Progress" {{ $service->status == 'In Progress' ? 'selected' : '' }}>In Progress</option>
+                                <option value="Completed" {{ $service->status == 'Completed' ? 'selected' : '' }}>Completed</option>
                             </select>
-                            <input type="text" name="Other_Category" placeholder="Please specify..." 
-                                   value="{{ $service->Issue_Category == 'Other' ? $service->Other_Category : '' }}" 
-                                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 {{ $service->Issue_Category == 'Other' ? '' : 'hidden' }}">
-                            <span class="text-red-500 text-xs hidden other-category-error mt-1">Please specify the category.</span>
                         </form>
-                        <button type="button" class="btn btn-sm btn-outline-primary edit-category-btn p-0"> 
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pen" viewBox="0 0 16 16">
-                                <path d="m13.498.795.149-.149a1.207 1.207 0 1 1 1.707 1.708l-.149.148a1.5 1.5 0 0 1-.059 2.059L4.854 14.854a.5.5 0 0 1-.233.131l-4 1a.5.5 0 0 1-.606-.606l1-4a.5.5 0 0 1 .131-.232l9.642-9.642a.5.5 0 0 0-.642.056L6.854 4.854a.5.5 0 1 1-.708-.708L9.44.854A1.5 1.5 0 0 1 11.5.796a1.5 1.5 0 0 1 1.998-.001m-.644.766a.5.5 0 0 0-.707 0L1.95 11.756l-.764 3.057 3.057-.764L14.44 3.854a.5.5 0 0 0 0-.708z"/>
-                            </svg>
-                        </button>
-                    </div>
-            </td>
-            <td class="px-6 py-4 text-sm text-gray-900">{{ $service->Requester_Name }}</td>
-            <td class="px-6 py-4 text-sm text-gray-900">{{ $service->Department }}</td>
-            <td class="px-6 py-4 text-sm text-gray-900">{{ $service->Location }}</td>
-            <td class="px-6 py-4 text-sm text-gray-900">{{ $service->Employee_ID }}</td>
-            <td class="px-6 py-4 text-sm text-gray-900">{{ $service->Requester_Phone }}</td>
-            {{-- Remark Inline Edit --}}
-            <td class="px-6 py-4 text-sm text-gray-900" style="width: 50px;overflow: hidden;white-space: wrap;text-overflow: ellipsis;">
-                <div class="flex items-center space-x-2">
-                    <span class="remark-text truncate w-full block">{{ $service->Remark }}</span>
-                    <form action="{{ route('requests.DataCenterUpdateRemark', $service->id) }}" method="POST" class="inline-block hidden remark-form w-full">
-                        @csrf
-                        @method('PUT')
-                        <textarea name="Remark" class="border rounded px-2 py-1 text-sm w-80 h-20" rows="1"
-                            onkeydown="if(event.key==='Enter'){this.form.submit(); return false;}">{{ $service->Remark }}</textarea>
-                    </form>
-                    <button type="button" class="btn btn-sm btn-outline-primary edit-remark-btn p-0"> 
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pen" viewBox="0 0 16 16">
-                            <path d="m13.498.795.149-.149a1.207 1.207 0 1 1 1.707 1.708l-.149.148a1.5 1.5 0 0 1-.059 2.059L4.854 14.854a.5.5 0 0 1-.233.131l-4 1a.5.5 0 0 1-.606-.606l1-4a.5.5 0 0 1 .131-.232l9.642-9.642a.5.5 0 0 0-.642.056L6.854 4.854a.5.5 0 1 1-.708-.708L9.44.854A1.5 1.5 0 0 1 11.5.796a1.5 1.5 0 0 1 1.998-.001m-.644.766a.5.5 0 0 0-.707 0L1.95 11.756l-.764 3.057 3.057-.764L14.44 3.854a.5.5 0 0 0 0-.708z"/>
-                        </svg>
-                    </button>
-                </div>
-            </td>
-            <td class="px-6 py-4 text-sm text-gray-900">{{ $service->created_at }}</td>
-            {{-- Status Update Form --}}
-            <td>
-              <form action="{{ route('requests.dataCenterStatus', $service->id) }}" method="POST">
-                @csrf
-                @method('PUT')
-                <select name="status"
-                        class="datacenter-status-select rounded-md border-gray-300 text-sm px-2 py-1
-                        @if($service->status == 'Open') bg-blue-100 text-blue-800
-                        @elseif($service->status == 'In Progress') bg-amber-100 text-amber-800
-                        @elseif($service->status == 'Completed') bg-green-100 text-green-800
-                        @endif"
-                        onchange="this.form.submit()">
-                  <option value="Open" {{ $service->status == 'Open' ? 'selected' : '' }}>Open</option>
-                  <option value="In Progress" {{ $service->status == 'In Progress' ? 'selected' : '' }}>In Progress</option>
-                  <option value="Completed" {{ $service->status == 'Completed' ? 'selected' : '' }}>Completed</option>
-                </select>
-              </form>
-            </td>
-            <td class="px-6 py-4 text-sm text-gray-900">{{ $service->updated_at }}</td>
-          </tr>
-          @empty
-          <tr>
-            {{-- Colspan should match number of headers --}}
-            <td colspan="12" class="px-6 py-12 text-center text-gray-500"> 
-              @if(isset($filterDataCenterStatus) && $filterDataCenterStatus !== 'All') 
-                  No data center requests found with status "{{ $filterDataCenterStatus }}".
-              @else
-                  No data center requests found.
-              @endif
-            </td>
-          </tr>
-          @endforelse 
-        </tbody>
-      </table>
+                    </td>
+                    
+                    {{-- Date Completed --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->updated_at }}</td>
+                </tr>
+                @empty
+                <tr>
+                    {{-- Colspan is 12 (number of header columns) --}}
+                    <td colspan="12" class="px-6 py-12 text-center text-gray-500"> 
+                        @if(isset($filterDataCenterStatus) && $filterDataCenterStatus !== 'All') 
+                            No data center requests found with status "{{ $filterDataCenterStatus }}".
+                        @else
+                            No data center requests found.
+                        @endif
+                    </td>
+                </tr>
+                @endforelse 
+            </tbody>
+        </table>
     </div>
-      {{-- Data Center Pagination --}}
+
+    {{-- Data Center Pagination --}}
       <div class="mt-4 pagination-container-datacenter">
           {{ $datacenter_services->links() }} 
       </div>
@@ -356,10 +378,7 @@ document.addEventListener('DOMContentLoaded', function() {
                  });
              }
          });
-
-
     }
-    
 });
 </script>
 

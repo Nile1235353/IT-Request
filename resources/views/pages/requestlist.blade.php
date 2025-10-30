@@ -63,7 +63,7 @@
 {{-- ================================================================= --}}
 <div class="bg-white p-6 md:p-8 rounded-2xl shadow-md border border-gray-200">
     <div class="mb-4 flex justify-between items-center">
-        <h2 class="text-xl font-semibold text-gray-800">Current Requests</h2>
+        <h2 class="text-xl font-semibold text-gray-800">Current Hardware Requests</h2>
 
         {{-- ✅ MODIFICATION: Export link ကို server-side မှာတင် filter status ထည့်ပေးပါ။ --}}
         <a id="export-excel-btn"
@@ -76,34 +76,32 @@
         </a>
     </div>
     <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200">
+        <table class="min-w-full divide-y divide-gray-200 ">
             <thead class="bg-gray-50">
                 <tr>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[350px]">Request Description</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Requester Name</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Employee ID</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">IT Officer</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Comment</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date Logged</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date Completed</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Category</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Requester Name</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Department</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Location</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Employee ID</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Phone</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">IT Officer</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[200px]">Comment</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Date Logged</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Status</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Date Completed</th>
                 </tr>
             </thead>
             <tbody id="requests-table-body" class="bg-white divide-y divide-gray-200">
-                {{-- 
-                    Controller က $services ကို filter လုပ်ပြီးသား ပို့ပေးတာဖြစ်လို့ 
-                    Blade @forelse က အလိုလို မှန်ကန်စွာ အလုပ်လုပ်ပါလိမ့်မယ်။ 
-                --}}
                 @forelse($services as $service)
                 <tr>
-                    <td class="px-6 py-4 text-sm text-gray-900">{{ $service->id }}</td>
+                    {{-- ID (Short, no wrap) --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->id }}</td>
 
-                    <td class="px-6 py-4 text-sm text-gray-900 break-words">
+                    {{-- Request Description (Long, controlled wrap) --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-normal break-words min-w-[350px]">
                         <div class="flex items-center space-x-2">
                             <span class="description-text">{{ $service->Request_Description }}</span>
                             <form action="{{ route('requests.updateDescription', $service->id) }}" method="POST" class="inline-block hidden description-form w-full">
@@ -120,7 +118,8 @@
                         </div>
                     </td>
 
-                    <td class="px-6 py-4 text-sm text-gray-900">
+                    {{-- Category (Short, no wrap) --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">
                         <div class="flex items-center space-x-2">
                             <span class="category-text">{{ $service->Issue_Category }}</span>
                             <form action="{{ route('requests.updateCategory', $service->id) }}" method="POST" class="inline-block hidden category-form w-full">
@@ -172,10 +171,14 @@
                         </div>
                     </td>
 
-                    <td class="px-6 py-4 text-sm text-gray-900">{{ $service->Requester_Name }}</td>
-                    <td class="px-6 py-4 text-sm text-gray-900">{{ $service->Department }}</td>
+                    {{-- Requester Name (Short, no wrap) --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->Requester_Name }}</td>
 
-                    <td class="px-6 py-4 text-sm text-gray-900">
+                    {{-- Department (Short, no wrap) --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->Department }}</td>
+
+                    {{-- Location (Short, no wrap) --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">
                         <div class="flex items-center space-x-2">
                             <span class="location-text">{{ $service->location }}</span>
                             <form action="{{ route('requests.updateLocation', $service->id) }}" method="POST" class="inline-block hidden location-form w-full">
@@ -194,17 +197,23 @@
                         </div>
                     </td>
 
-                    <td class="px-6 py-4 text-sm text-gray-900">{{ $service->Employee_ID }}</td>
-                    <td class="px-6 py-4 text-sm text-gray-900">{{ $service->Requester_Phone }}</td>
-                    <td class="px-6 py-4 text-sm text-gray-900">{{ $service->IT_Officer }}</td>
+                    {{-- Employee ID (Short, no wrap) --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->Employee_ID }}</td>
 
-                    <td class="px-6 py-4 text-sm text-gray-900" style="width: 50px;overflow: hidden;white-space: wrap;text-overflow: ellipsis;">
+                    {{-- Phone (Short, no wrap) --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->Requester_Phone }}</td>
+
+                    {{-- IT Officer (Short, no wrap) --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->IT_Officer }}</td>
+
+                    {{-- Comment (Long, controlled wrap) --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-normal break-words min-w-[200px]">
                         <div class="flex items-center space-x-2">
                             <span class="comment-text">{{ $service->Remark }}</span>
                             <form action="{{ route('requests.updateRemark', $service->id) }}" method="POST" class="inline-block hidden comment-form w-full">
                                 @csrf
                                 @method('PUT')
-                                <input type="text" name="Remark" value="{{ $service->Remark }}" class="border rounded px-2 py-1 text-sm w-80 h-20"
+                                <input type="text" name="Remark" value="{{ $service->Remark }}" class="border rounded px-2 py-1 text-sm w-full"
                                     onkeydown="if(event.key==='Enter'){this.form.submit(); return false;}">
                             </form>
                             <button type="button" class="btn btn-sm btn-outline-primary edit-remark-btn p-0">
@@ -215,35 +224,36 @@
                         </div>
                     </td>
 
-                    <td class="px-6 py-4 text-sm text-gray-900">{{ $service->created_at }}</td>
+                    {{-- Date Logged (Short, no wrap) --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->created_at }}</td>
 
-                    <td class="px-6 py-4">
+                    {{-- Status (Short, no wrap) --}}
+                    <td class="px-6 py-4 whitespace-nowrap">
                         <form action="{{ route('requests.updateStatus', $service->id) }}" method="POST">
                             @csrf
                             @method('PUT')
-                             <select name="status"
-                                   data-request-id="{{ $service->id }}"
-                                   data-original-status="{{ $service->status }}"
-                                   class="status-select rounded-md border-gray-300 text-sm px-2 py-1
-                                   @if($service->status=='Open') bg-blue-100 text-blue-800
-                                   @elseif($service->status=='In Progress') bg-amber-100 text-amber-800
-                                   @elseif($service->status=='Completed') bg-green-100 text-green-800
-                                   @endif">
-                                <option value="Open" {{ $service->status=='Open' ? 'selected' : '' }}>Open</option>
-                                <option value="In Progress" {{ $service->status=='In Progress' ? 'selected' : '' }}>In Progress</option>
-                                <option value="Completed" {{ $service->status=='Completed' ? 'selected' : '' }}>Completed</option>
-                             </select>
+                            <select name="status"
+                                data-request-id="{{ $service->id }}"
+                                data-original-status="{{ $service->status }}"
+                                class="status-select rounded-md border-gray-300 text-sm px-2 py-1
+                                @if($service->status=='Open') bg-blue-100 text-blue-800
+                                @elseif($service->status=='In Progress') bg-amber-100 text-amber-800
+                                @elseif($service->status=='Completed') bg-green-100 text-green-800
+                                @endif">
+                                    <option value="Open" {{ $service->status=='Open' ? 'selected' : '' }}>Open</option>
+                                    <option value="In Progress" {{ $service->status=='In Progress' ? 'selected' : '' }}>In Progress</option>
+                                    <option value="Completed" {{ $service->status=='Completed' ? 'selected' : '' }}>Completed</option>
+                            </select>
                         </form>
                     </td>
 
-                    <td class="px-6 py-4 text-sm text-gray-900">{{ $service->updated_at }}</td>
+                    {{-- Date Completed (Short, no wrap) --}}
+                    <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ $service->updated_at }}</td>
                 </tr>
                 @empty
-                {{-- (NEW) Handle empty state --}}
                 <tr>
                     <td colspan="13" class="px-6 py-12 text-center text-gray-500">
-                        {{-- [MODIFICATION] ပိုမိုရှင်းလင်းသော message --}}
-                        @if($filterStatus !== 'All')
+                        @if(isset($filterStatus) && $filterStatus !== 'All')
                             No requests found with status "{{ $filterStatus }}".
                         @else
                             No requests found.
@@ -254,6 +264,7 @@
             </tbody>
         </table>
     </div>
+
     {{-- ================================================================= --}}
     {{-- 3. PAGINATION CONTAINER --}}
     {{-- ================================================================= --}}
@@ -293,7 +304,7 @@
 
                     <div class="mb-4">
                         <label for="assign-comment" class="block text-sm font-medium text-gray-700">Comment</label>
-                        <textarea id="assign-comment" name="Remark" rows="3" placeholder="Add a comment for the user..." class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"></textarea>
+                        <textarea id="assign-comment" name="Remark" rows="3" placeholder="Add a comment for the user..." class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" Required></textarea>
                     </div>
 
                     <div class="items-center px-4 py-3 space-y-2">
