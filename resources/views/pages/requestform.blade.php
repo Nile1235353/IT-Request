@@ -86,6 +86,7 @@
               <option>Slow Internet Speed</option>
               <option>Unable to Connect to Wi-Fi</option>
               <option>Weak Wi-Fi Signal</option>
+              <option>WiFi Access Request</option>
             </optgroup>
             <optgroup label="CCTV Issues">
               <option>Portable CCTV</option>

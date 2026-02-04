@@ -107,6 +107,13 @@
           <label for="password" class="form-label">Password</label>
           <input type="password" class="form-control" id="password" name="password" placeholder="Enter password" required>
         </div>
+
+        <!-- Remember Me Checkbox Added Here -->
+        <div class="mb-3 form-check">
+            <input type="checkbox" class="form-check-input" id="remember" name="remember">
+            <label class="form-check-label" for="remember">Remember Me</label>
+        </div>
+
         <div class="d-grid mb-3">
           <button type="submit" class="btn btn-primary">Login</button>
         </div>

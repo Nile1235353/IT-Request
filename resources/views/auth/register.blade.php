@@ -73,6 +73,7 @@
                     <option value="Truck" {{ old('department') == 'Truck' ? 'selected' : '' }}>Truck</option>
                     <option value="Yard & Rail" {{ old('department') == 'Yard & Rail' ? 'selected' : '' }}>Yard & Rail</option>
                     <option value="Process" {{ old('department') == 'Process' ? 'selected' : '' }}>Process</option>
+                    <option value="MEODA Oil Delivery Project" {{ old('department') == 'MEODA Oil Delivery Project' ? 'selected' : '' }}>MEODA Oil Delivery Project</option>
                 </select>
                 @error('department')<p class="text-red-500 text-sm mt-1">{{ $message }}</p>@enderror
             </div>

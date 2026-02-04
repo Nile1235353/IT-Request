@@ -91,7 +91,7 @@ class ItRequestController extends Controller
         if (auth()->check()) {
              if (auth()->user()->role !== 'admin') {
                  // ဥပမာ: Admin မဟုတ်လျှင် Department အလိုက် စစ်ရန်
-                 // $dataCenterQuery->where('Department', auth()->user()->department); 
+                 $dataCenterQuery->where('Department', auth()->user()->department); 
              }
         } else {
               $dataCenterQuery->where('id', null); 
@@ -313,7 +313,7 @@ class ItRequestController extends Controller
         // $adminEmail = config('mail.admin_address'); // .env ကနေယူထားတဲ့ admin email
         
         $adminEmail = 'software@rgldryport.com'; // သင့် admin email ကို ဒီမှာ ထည့်ပါ
-        $gmEmail = 'ktmoe@rgldryport.com'; // သင့် GM email ကို ဒီမှာ ထည့်ပါ
+        $gmEmail = 'admin@gmail.com'; // သင့် GM email ကို ဒီမှာ ထည့်ပါ
         $ttEmail = 'tttin@rgldryport.com'; // သင့် TT email ကို ဒီမှာ ထည့်ပါ
 
         // Admin ကို Mail ပို့ပါ
@@ -572,7 +572,7 @@ class ItRequestController extends Controller
                     Mail::to('tttin@rgldryport.com')->send(new SoftwareRequestProgressMail($req));
                 }
                 elseif($location === 'Yangon'){
-                    Mail::to('ktmoe@rgldryport.com')->send(new SoftwareRequestProgressMail($req));
+                    Mail::to('admin@gmail.com')->send(new SoftwareRequestProgressMail($req));
                 }
             } catch (\Exception $e) {
                 Log::error('Failed to send In Progress notification to Dept Admin: ' . $departmentName . ' Error: ' . $e->getMessage());
@@ -605,7 +605,7 @@ class ItRequestController extends Controller
                     Mail::to('tttin@rgldryport.com')->send(new SoftwareLaunchedMail($req));
                 }
                 elseif($location === 'Yangon'){
-                    Mail::to('ktmoe@rgldryport.com')->send(new SoftwareLaunchedMail($req));
+                    Mail::to('admin@gmail.com')->send(new SoftwareLaunchedMail($req));
                 }
             } catch (\Exception $e) {
                 Log::error('Failed to send In Progress notification to Dept Admin: ' . $departmentName . ' Error: ' . $e->getMessage());
@@ -638,7 +638,7 @@ class ItRequestController extends Controller
                     Mail::to('tttin@rgldryport.com')->send(new SoftwareJobDoneMail($req));
                 }
                 elseif($location === 'Yangon'){
-                    Mail::to('ktmoe@rgldryport.com')->send(new SoftwareJobDoneMail($req));
+                    Mail::to('admin@gmail.com')->send(new SoftwareJobDoneMail($req));
                 }
             } catch (\Exception $e) {
                 Log::error('Failed to send In Progress notification to Dept Admin: ' . $departmentName . ' Error: ' . $e->getMessage());
@@ -671,7 +671,7 @@ class ItRequestController extends Controller
                     Mail::to('tttin@rgldryport.com')->send(new SoftwareCompletedMail($req));
                 }
                 elseif($location === 'Yangon'){
-                    Mail::to('ktmoe@rgldryport.com')->send(new SoftwareCompletedMail($req));
+                    Mail::to('admin@gmail.com')->send(new SoftwareCompletedMail($req));
                 }
             } catch (\Exception $e) {
                 Log::error('Failed to send In Progress notification to Dept Admin: ' . $departmentName . ' Error: ' . $e->getMessage());

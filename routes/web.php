@@ -131,4 +131,15 @@ Route::get('/software-requests/export', [ItRequestController::class, 'exportSoft
 Route::get('/datacenter-requests/export', [ItRequestController::class, 'exportDataCenterRequests'])->name('datacenter.requests.export');
 
 
+// ... existing code ...
+
+// ဒီကုဒ်လေးထည့်ပြီး http://127.0.0.1:8000/test-auth ကို ခေါ်ကြည့်ပါ
+Route::get('/test-auth', function () {
+    return [
+        'Is Logged In?' => auth()->check() ? 'YES' : 'NO',
+        'User' => auth()->user(),
+        'Cookies' => request()->cookie('remember_web_'.sha1(app()['config']['app.key'])), // Remember cookie ရှိမရှိ စစ်တာ
+    ];
+});
+
 require __DIR__.'/auth.php';

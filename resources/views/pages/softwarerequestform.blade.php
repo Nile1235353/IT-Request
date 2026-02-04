@@ -91,6 +91,7 @@
           <option>SAP</option>
           <option>RGL Apps</option>
           <option>Utilities Request</option>
+          <option>eDepotManager</option>
           <option>New System</option>
         </select>
       </div>

@@ -50,6 +50,8 @@
               <option value="Customer Doc Cancel Request">Goods Receipt</option>
               <option value="Customer Doc Cancel Request">Goods Delivery</option>
               <option value="Print SSCC">Print SSCC</option>
+              <option value="PO Close">PO Close</option>
+              <option value="SO Close">SO Close</option>
               <!-- <option value="Other">Other</option> -->
           </select>
 
