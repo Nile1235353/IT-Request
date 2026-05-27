@@ -15,7 +15,7 @@
         <p class="mt-1 text-3xl font-semibold text-amber-600">{{ $stats['in progress'] }}</p>
       </div>
       <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
-        <h3 class="text-sm font-medium text-gray-500">Completed</h3>
+        <h3 class="text-sm font-medium text-gray-500">Completed this month</h3>
         <p class="mt-1 text-3xl font-semibold text-green-600">{{ $stats['completed'] }}</p>
       </div>
     </div>

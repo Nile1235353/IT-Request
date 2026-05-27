@@ -35,6 +35,10 @@ class ItRequestController extends Controller
         $filterSoftwareStatus = $request->query('software_status', 'All'); 
         $filterDataCenterStatus = $request->query('datacenter_status', 'All'); // <-- [NEW] Data Center filter
 
+        // ယခုလနှင့် ယခုနှစ်ကို ရယူရန် (Query များတွင်ပါ အသုံးပြုရန် အပေါ်သို့ ရွှေ့လိုက်ပါသည်)
+        $currentMonth = \Carbon\Carbon::now()->month;
+        $currentYear = \Carbon\Carbon::now()->year;
+
         // ===================================
         // [2] INFRASTRUCTURE REQUESTS QUERY
         // ===================================
@@ -109,7 +113,7 @@ class ItRequestController extends Controller
         // ===================================
         // [5] STATS CALCULATIONS (Auth Logic ထည့်သွင်းပြီး)
         // ===================================
-        $today = Carbon::today();
+        $today = \Carbon\Carbon::today();
         
         // --- Infra Stats ---
         $stats_query = It_Request::query();
@@ -121,7 +125,10 @@ class ItRequestController extends Controller
             'today'       => (clone $stats_query)->whereDate('created_at', $today)->count(),
             'open'        => (clone $stats_query)->where('status', 'open')->count(),
             'in progress' => (clone $stats_query)->where('status', 'in progress')->count(),
-            'completed'   => (clone $stats_query)->where('status', 'completed')->count(),
+            // ဒီလအတွင်း Complete ဖြစ်သွားတဲ့ Data ကိုသာ ရေတွက်ရန် updated_at ကို စစ်ထားပါသည်
+            'completed'   => (clone $stats_query)->where('status', 'completed')
+                                                 ->whereMonth('updated_at', $currentMonth)
+                                                 ->whereYear('updated_at', $currentYear)->count(),
         ];
 
         // --- Software Stats ---
@@ -135,7 +142,10 @@ class ItRequestController extends Controller
             'in progress' => (clone $software_stats_query)->where('status', 'in progress')->count(),
             'job done'    => (clone $software_stats_query)->where('status', 'Job Done')->count(), 
             'launched'    => (clone $software_stats_query)->where('status', 'Launched')->count(), 
-            'completed'   => (clone $software_stats_query)->where('status', 'completed')->count(),
+            // ဒီလအတွင်း Complete ဖြစ်သွားတဲ့ Data ကိုသာ ရေတွက်ရန်
+            'completed'   => (clone $software_stats_query)->where('status', 'completed')
+                                                          ->whereMonth('updated_at', $currentMonth)
+                                                          ->whereYear('updated_at', $currentYear)->count(),
         ];
 
         // --- Data Center Stats ---
@@ -148,7 +158,10 @@ class ItRequestController extends Controller
             'today'       => (clone $datacenter_stats_query)->whereDate('created_at', $today)->count(),
             'open'        => (clone $datacenter_stats_query)->where('status', 'open')->count(),
             'in progress' => (clone $datacenter_stats_query)->where('status', 'in progress')->count(),
-            'completed'   => (clone $datacenter_stats_query)->where('status', 'completed')->count(),
+            // ဒီလအတွင်း Complete ဖြစ်သွားတဲ့ Data ကိုသာ ရေတွက်ရန်
+            'completed'   => (clone $datacenter_stats_query)->where('status', 'completed')
+                                                            ->whereMonth('updated_at', $currentMonth)
+                                                            ->whereYear('updated_at', $currentYear)->count(),
         ];
  
         // ===================================
